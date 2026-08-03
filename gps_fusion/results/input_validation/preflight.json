@@ -1,0 +1,378 @@
+{
+  "ok": true,
+  "bag": {
+    "db3": "/home/bikelab_ws/vpa_data/rosbag2_2026_05_26-17_05_37/rosbag2_2026_05_26-17_05_37_0.db3",
+    "topics": {
+      "/events/write_split": {
+        "type": "rosbag2_interfaces/msg/WriteSplitEvent",
+        "count": 0,
+        "first_record_ns": null,
+        "last_record_ns": null,
+        "duration_s": null,
+        "effective_rate_hz": null
+      },
+      "/fix": {
+        "type": "sensor_msgs/msg/NavSatFix",
+        "count": 8796,
+        "first_record_ns": 1779807937862678766,
+        "last_record_ns": 1779809479766723493,
+        "duration_s": 1541.904044727,
+        "effective_rate_hz": 5.703986593768349
+      },
+      "/ntrip_client/rtcm": {
+        "type": "rtcm_msgs/msg/Message",
+        "count": 4472,
+        "first_record_ns": 1779807938541588876,
+        "last_record_ns": 1779809479154336958,
+        "duration_s": 1540.612748082,
+        "effective_rate_hz": 2.9020920445882408
+      },
+      "/parameter_events": {
+        "type": "rcl_interfaces/msg/ParameterEvent",
+        "count": 0,
+        "first_record_ns": null,
+        "last_record_ns": null,
+        "duration_s": null,
+        "effective_rate_hz": null
+      },
+      "/rosout": {
+        "type": "rcl_interfaces/msg/Log",
+        "count": 107303,
+        "first_record_ns": 1779807937845451198,
+        "last_record_ns": 1779809479781064769,
+        "duration_s": 1541.935613571,
+        "effective_rate_hz": 69.58915732641853
+      },
+      "/rtcm": {
+        "type": "rtcm_msgs/msg/Message",
+        "count": 0,
+        "first_record_ns": null,
+        "last_record_ns": null,
+        "duration_s": null,
+        "effective_rate_hz": null
+      },
+      "/ubx_esf_meas": {
+        "type": "ublox_ubx_msgs/msg/UBXEsfMeas",
+        "count": 0,
+        "first_record_ns": null,
+        "last_record_ns": null,
+        "duration_s": null,
+        "effective_rate_hz": null
+      },
+      "/ubx_esf_status": {
+        "type": "ublox_ubx_msgs/msg/UBXEsfStatus",
+        "count": 0,
+        "first_record_ns": null,
+        "last_record_ns": null,
+        "duration_s": null,
+        "effective_rate_hz": null
+      },
+      "/ubx_mon_comms": {
+        "type": "ublox_ubx_msgs/msg/UBXMonComms",
+        "count": 0,
+        "first_record_ns": null,
+        "last_record_ns": null,
+        "duration_s": null,
+        "effective_rate_hz": null
+      },
+      "/ubx_nav_clock": {
+        "type": "ublox_ubx_msgs/msg/UBXNavClock",
+        "count": 0,
+        "first_record_ns": null,
+        "last_record_ns": null,
+        "duration_s": null,
+        "effective_rate_hz": null
+      },
+      "/ubx_nav_cov": {
+        "type": "ublox_ubx_msgs/msg/UBXNavCov",
+        "count": 2600,
+        "first_record_ns": 1779807937919718104,
+        "last_record_ns": 1779809479436510822,
+        "duration_s": 1541.516792718,
+        "effective_rate_hz": 1.686001743398103
+      },
+      "/ubx_nav_dop": {
+        "type": "ublox_ubx_msgs/msg/UBXNavDOP",
+        "count": 0,
+        "first_record_ns": null,
+        "last_record_ns": null,
+        "duration_s": null,
+        "effective_rate_hz": null
+      },
+      "/ubx_nav_eoe": {
+        "type": "ublox_ubx_msgs/msg/UBXNavEOE",
+        "count": 0,
+        "first_record_ns": null,
+        "last_record_ns": null,
+        "duration_s": null,
+        "effective_rate_hz": null
+      },
+      "/ubx_nav_hp_pos_ecef": {
+        "type": "ublox_ubx_msgs/msg/UBXNavHPPosECEF",
+        "count": 9062,
+        "first_record_ns": 1779807938132153422,
+        "last_record_ns": 1779809479746687722,
+        "duration_s": 1541.6145343,
+        "effective_rate_hz": 5.877604160053099
+      },
+      "/ubx_nav_hp_pos_llh": {
+        "type": "ublox_ubx_msgs/msg/UBXNavHPPosLLH",
+        "count": 8796,
+        "first_record_ns": 1779807937890668436,
+        "last_record_ns": 1779809479766771345,
+        "duration_s": 1541.876102909,
+        "effective_rate_hz": 5.7040899611887115
+      },
+      "/ubx_nav_odo": {
+        "type": "ublox_ubx_msgs/msg/UBXNavOdo",
+        "count": 0,
+        "first_record_ns": null,
+        "last_record_ns": null,
+        "duration_s": null,
+        "effective_rate_hz": null
+      },
+      "/ubx_nav_orb": {
+        "type": "ublox_ubx_msgs/msg/UBXNavOrb",
+        "count": 0,
+        "first_record_ns": null,
+        "last_record_ns": null,
+        "duration_s": null,
+        "effective_rate_hz": null
+      },
+      "/ubx_nav_pos_ecef": {
+        "type": "ublox_ubx_msgs/msg/UBXNavPosECEF",
+        "count": 8979,
+        "first_record_ns": 1779807938136068413,
+        "last_record_ns": 1779809479756743015,
+        "duration_s": 1541.620674602,
+        "effective_rate_hz": 5.823741305440036
+      },
+      "/ubx_nav_pos_llh": {
+        "type": "ublox_ubx_msgs/msg/UBXNavPosLLH",
+        "count": 8883,
+        "first_record_ns": 1779807938178585954,
+        "last_record_ns": 1779809479756838533,
+        "duration_s": 1541.578252579,
+        "effective_rate_hz": 5.761627724794873
+      },
+      "/ubx_nav_pvt": {
+        "type": "ublox_ubx_msgs/msg/UBXNavPVT",
+        "count": 9074,
+        "first_record_ns": 1779807938141950953,
+        "last_record_ns": 1779809479736505392,
+        "duration_s": 1541.594554439,
+        "effective_rate_hz": 5.885464484727469
+      },
+      "/ubx_nav_rel_pos_ned": {
+        "type": "ublox_ubx_msgs/msg/UBXNavRelPosNED",
+        "count": 0,
+        "first_record_ns": null,
+        "last_record_ns": null,
+        "duration_s": null,
+        "effective_rate_hz": null
+      },
+      "/ubx_nav_sat": {
+        "type": "ublox_ubx_msgs/msg/UBXNavSat",
+        "count": 1059,
+        "first_record_ns": 1779807938155845215,
+        "last_record_ns": 1779809479156072525,
+        "duration_s": 1541.00022731,
+        "effective_rate_hz": 0.6865670629048936
+      },
+      "/ubx_nav_sig": {
+        "type": "ublox_ubx_msgs/msg/UBXNavSig",
+        "count": 0,
+        "first_record_ns": null,
+        "last_record_ns": null,
+        "duration_s": null,
+        "effective_rate_hz": null
+      },
+      "/ubx_nav_status": {
+        "type": "ublox_ubx_msgs/msg/UBXNavStatus",
+        "count": 1104,
+        "first_record_ns": 1779807938184183699,
+        "last_record_ns": 1779809479156486301,
+        "duration_s": 1540.972302602,
+        "effective_rate_hz": 0.7157818463949908
+      },
+      "/ubx_nav_svin": {
+        "type": "ublox_ubx_msgs/msg/UBXNavSvin",
+        "count": 0,
+        "first_record_ns": null,
+        "last_record_ns": null,
+        "duration_s": null,
+        "effective_rate_hz": null
+      },
+      "/ubx_nav_time_utc": {
+        "type": "ublox_ubx_msgs/msg/UBXNavTimeUTC",
+        "count": 0,
+        "first_record_ns": null,
+        "last_record_ns": null,
+        "duration_s": null,
+        "effective_rate_hz": null
+      },
+      "/ubx_nav_vel_ecef": {
+        "type": "ublox_ubx_msgs/msg/UBXNavVelECEF",
+        "count": 0,
+        "first_record_ns": null,
+        "last_record_ns": null,
+        "duration_s": null,
+        "effective_rate_hz": null
+      },
+      "/ubx_nav_vel_ned": {
+        "type": "ublox_ubx_msgs/msg/UBXNavVelNED",
+        "count": 8702,
+        "first_record_ns": 1779807938045516214,
+        "last_record_ns": 1779809479776507398,
+        "duration_s": 1541.730991184,
+        "effective_rate_hz": 5.643656415908142
+      },
+      "/ubx_rxm_cor": {
+        "type": "ublox_ubx_msgs/msg/UBXRxmCor",
+        "count": 5786,
+        "first_record_ns": 1779807938164637230,
+        "last_record_ns": 1779809478655982261,
+        "duration_s": 1540.491345031,
+        "effective_rate_hz": 3.755295359925301
+      },
+      "/ubx_rxm_measx": {
+        "type": "ublox_ubx_msgs/msg/UBXRxmMeasx",
+        "count": 10559,
+        "first_record_ns": 1779807938083296990,
+        "last_record_ns": 1779809479726416637,
+        "duration_s": 1541.643119647,
+        "effective_rate_hz": 6.848537035223518
+      },
+      "/ubx_rxm_rawx": {
+        "type": "ublox_ubx_msgs/msg/UBXRxmRawx",
+        "count": 5052,
+        "first_record_ns": 1779807938088398125,
+        "last_record_ns": 1779809479706509365,
+        "duration_s": 1541.61811124,
+        "effective_rate_hz": 3.2764275167584986
+      },
+      "/ubx_rxm_rtcm": {
+        "type": "ublox_ubx_msgs/msg/UBXRxmRTCM",
+        "count": 5800,
+        "first_record_ns": 1779807938093560482,
+        "last_record_ns": 1779809478646096004,
+        "duration_s": 1540.552535522,
+        "effective_rate_hz": 3.764233848756784
+      },
+      "/ubx_rxm_sfrbx": {
+        "type": "ublox_ubx_msgs/msg/UBXRxmSfrbx",
+        "count": 16025,
+        "first_record_ns": 1779807938159646150,
+        "last_record_ns": 1779809479176385536,
+        "duration_s": 1541.016739386,
+        "effective_rate_hz": 10.398329616058925
+      },
+      "/ubx_rxm_spartn": {
+        "type": "ublox_ubx_msgs/msg/UBXRxmSpartn",
+        "count": 0,
+        "first_record_ns": null,
+        "last_record_ns": null,
+        "duration_s": null,
+        "effective_rate_hz": null
+      },
+      "/ubx_rxm_spartnkey": {
+        "type": "ublox_ubx_msgs/msg/UBXRxmSpartnKey",
+        "count": 0,
+        "first_record_ns": null,
+        "last_record_ns": null,
+        "duration_s": null,
+        "effective_rate_hz": null
+      },
+      "/ubx_sec_sig": {
+        "type": "ublox_ubx_msgs/msg/UBXSecSig",
+        "count": 0,
+        "first_record_ns": null,
+        "last_record_ns": null,
+        "duration_s": null,
+        "effective_rate_hz": null
+      },
+      "/ubx_sec_sig_log": {
+        "type": "ublox_ubx_msgs/msg/UBXSecSigLog",
+        "count": 0,
+        "first_record_ns": null,
+        "last_record_ns": null,
+        "duration_s": null,
+        "effective_rate_hz": null
+      }
+    }
+  },
+  "imu": {
+    "path": "/home/bikelab_ws/vpa_data/imu_20260526_170222.csv",
+    "columns": [
+      "t_unix_ns",
+      "dtype_hex",
+      "dtype",
+      "sn",
+      "dlen",
+      "crc8_ok",
+      "crc16_ok",
+      "end_ok",
+      "header_crc8",
+      "calc_crc8",
+      "header_crc16",
+      "calc_crc16",
+      "raw_hex",
+      "gyro_x",
+      "gyro_y",
+      "gyro_z",
+      "acc_x",
+      "acc_y",
+      "acc_z",
+      "mag_x_mG",
+      "mag_y_mG",
+      "mag_z_mG",
+      "imu_temp_C",
+      "pressure_Pa",
+      "pressure_temp_C",
+      "rollspeed",
+      "pitchspeed",
+      "headingspeed",
+      "roll",
+      "pitch",
+      "heading",
+      "qw",
+      "qx",
+      "qy",
+      "qz",
+      "device_ts_us"
+    ],
+    "dtypes": {
+      "64": {
+        "count": 34751,
+        "valid_count": 34751,
+        "valid_fraction": 1.0,
+        "first_ns": 1779807742189590272,
+        "last_ns": 1779809479695272960,
+        "duration_s": 1737.505682688,
+        "effective_rate_hz": 19.999934587977965,
+        "median_rate_hz": 19.999232029490067
+      },
+      "65": {
+        "count": 34751,
+        "valid_count": 34751,
+        "valid_fraction": 1.0,
+        "first_ns": 1779807742188883456,
+        "last_ns": 1779809479694632448,
+        "duration_s": 1737.505748992,
+        "effective_rate_hz": 19.999933824771478,
+        "median_rate_hz": 19.999539210616586
+      }
+    }
+  },
+  "overlap_with_fix": {
+    "start_ns": 1779807937862678766,
+    "end_ns": 1779809479695272960,
+    "duration_s": 1541.832594194,
+    "imu_lead_before_bag_s": 195.67379531,
+    "imu_tail_after_bag_s": -0.071450533
+  },
+  "errors": [],
+  "warnings": [
+    "IMU starts 195.674 s before the bag; skip_rows_before_first_clock must remain enabled"
+  ]
+}

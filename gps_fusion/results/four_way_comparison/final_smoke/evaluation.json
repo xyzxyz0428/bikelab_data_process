@@ -1,0 +1,451 @@
+{
+  "ok": true,
+  "bag": "/tmp/bikelab_four_way_final_smoke_GjbARO/result",
+  "reference_fix_topic": "/fix/fusion",
+  "topic_types": {
+    "/fix/fusion": "sensor_msgs/msg/NavSatFix",
+    "/fix": "sensor_msgs/msg/NavSatFix",
+    "/imu/ahrs_heading_rate": "sensor_msgs/msg/Imu",
+    "/gnss/course_imu": "sensor_msgs/msg/Imu",
+    "/odometry/gps_common": "nav_msgs/msg/Odometry",
+    "/compare/g02_gps_course": "nav_msgs/msg/Odometry",
+    "/compare/g03_gps_course_raw_gyro": "nav_msgs/msg/Odometry",
+    "/compare/g04_gps_course_ahrs_rate": "nav_msgs/msg/Odometry",
+    "/diagnostics": "diagnostic_msgs/msg/DiagnosticArray",
+    "/tf": "tf2_msgs/msg/TFMessage",
+    "/tf_static": "tf2_msgs/msg/TFMessage"
+  },
+  "topic_statistics": {
+    "/tf_static": {
+      "count": 2,
+      "duration_s": null,
+      "effective_rate_hz": null
+    },
+    "/imu/ahrs_heading_rate": {
+      "count": 1837,
+      "duration_s": 91.80049419403076,
+      "effective_rate_hz": 19.999892333034783
+    },
+    "/fix": {
+      "count": 556,
+      "duration_s": 91.81970453262329,
+      "effective_rate_hz": 6.044454214104011
+    },
+    "/gnss/course_imu": {
+      "count": 29,
+      "duration_s": 6.270182847976685,
+      "effective_rate_hz": 4.465579502045188
+    },
+    "/tf": {
+      "count": 1089,
+      "duration_s": null,
+      "effective_rate_hz": null
+    },
+    "/fix/fusion": {
+      "count": 554,
+      "duration_s": 91.21952414512634,
+      "effective_rate_hz": 6.062298671063014
+    },
+    "/diagnostics": {
+      "count": 896,
+      "duration_s": 90.69806122779846,
+      "effective_rate_hz": 9.867906633109897
+    },
+    "/odometry/gps_common": {
+      "count": 301,
+      "duration_s": 90.43977785110474,
+      "effective_rate_hz": 3.317124468106325
+    },
+    "/compare/g02_gps_course": {
+      "count": 279,
+      "duration_s": 90.38093209266663,
+      "effective_rate_hz": 3.0758700265999637
+    },
+    "/compare/g04_gps_course_ahrs_rate": {
+      "count": 1809,
+      "duration_s": 90.56505942344666,
+      "effective_rate_hz": 19.963548983571048
+    },
+    "/compare/g03_gps_course_raw_gyro": {
+      "count": 1809,
+      "duration_s": 90.56505942344666,
+      "effective_rate_hz": 19.963548983571048
+    }
+  },
+  "reference_fix_origin": {
+    "latitude": 51.030032624,
+    "longitude": 13.727410756,
+    "altitude": 181.9801
+  },
+  "moving_course_samples": 21,
+  "trajectory_vs_fix_enu": {
+    "/odometry/gps_common": {
+      "frame_ids": [
+        "map"
+      ],
+      "child_frame_ids": [
+        ""
+      ],
+      "invalid_value_count": 0,
+      "matched_samples": 301,
+      "translation_only": {
+        "samples": 301,
+        "median_m": 0.0505471825857672,
+        "p95_m": 0.08133967759343469,
+        "max_m": 0.09702049895336261,
+        "offset_x_m": 2.118994938114993,
+        "offset_y_m": 0.33649951477740014
+      },
+      "rigid_se2": {
+        "samples": 301,
+        "median_m": 0.017103551712489288,
+        "p95_m": 0.03908611013451278,
+        "max_m": 0.05639412650879218,
+        "rotation_deg_odometry_to_enu": -0.22461762444392988,
+        "source_centroid_x_m": 10.512164896845395,
+        "source_centroid_y_m": 27.76991200466742,
+        "target_centroid_x_m": 8.439129141792131,
+        "target_centroid_y_m": 27.429195914394093
+      }
+    },
+    "/compare/g02_gps_course": {
+      "frame_ids": [
+        "map"
+      ],
+      "child_frame_ids": [
+        "base_link"
+      ],
+      "invalid_value_count": 0,
+      "matched_samples": 252,
+      "translation_only": {
+        "samples": 252,
+        "median_m": 0.6080205246070671,
+        "p95_m": 0.6754927827660198,
+        "max_m": 2.68103400224707,
+        "offset_x_m": 2.023278839452646,
+        "offset_y_m": -0.2659660446483523
+      },
+      "rigid_se2": {
+        "samples": 252,
+        "median_m": 0.06743775871355456,
+        "p95_m": 0.5401067480233122,
+        "max_m": 3.1488867253102804,
+        "rotation_deg_odometry_to_enu": -1.0427967857959946,
+        "source_centroid_x_m": 10.51292709041931,
+        "source_centroid_y_m": 27.720110069319478,
+        "target_centroid_x_m": 8.449351355253116,
+        "target_centroid_y_m": 27.448605746167132
+      }
+    },
+    "/compare/g03_gps_course_raw_gyro": {
+      "frame_ids": [
+        "map"
+      ],
+      "child_frame_ids": [
+        "base_link"
+      ],
+      "invalid_value_count": 0,
+      "matched_samples": 1564,
+      "translation_only": {
+        "samples": 1564,
+        "median_m": 1.7591351566093394,
+        "p95_m": 1.7748462741840643,
+        "max_m": 2.063581621546165,
+        "offset_x_m": 1.9996526585987646,
+        "offset_y_m": -1.4173047707025694
+      },
+      "rigid_se2": {
+        "samples": 1564,
+        "median_m": 0.08487043693594815,
+        "p95_m": 0.4868702281015198,
+        "max_m": 3.652394371804622,
+        "rotation_deg_odometry_to_enu": -1.112898006395278,
+        "source_centroid_x_m": 10.604116384113452,
+        "source_centroid_y_m": 27.970158898077948,
+        "target_centroid_x_m": 8.55796947092938,
+        "target_centroid_y_m": 27.710865421073873
+      }
+    },
+    "/compare/g04_gps_course_ahrs_rate": {
+      "frame_ids": [
+        "map"
+      ],
+      "child_frame_ids": [
+        "base_link"
+      ],
+      "invalid_value_count": 0,
+      "matched_samples": 1564,
+      "translation_only": {
+        "samples": 1564,
+        "median_m": 1.759135862671966,
+        "p95_m": 1.774847000826708,
+        "max_m": 2.0635806313323823,
+        "offset_x_m": 1.9996501072994748,
+        "offset_y_m": -1.4173054318820517
+      },
+      "rigid_se2": {
+        "samples": 1564,
+        "median_m": 0.08487825434526282,
+        "p95_m": 0.48595011910975183,
+        "max_m": 3.6523514874160923,
+        "rotation_deg_odometry_to_enu": -1.1137093948315764,
+        "source_centroid_x_m": 10.604141728771785,
+        "source_centroid_y_m": 27.970147718775568,
+        "target_centroid_x_m": 8.55796947092938,
+        "target_centroid_y_m": 27.710865421073873
+      }
+    }
+  },
+  "odometry_yaw_vs_gnss_course": {
+    "/odometry/gps_common": {
+      "samples": 21,
+      "circular_bias_deg": -74.42278745028459,
+      "median_abs_error_deg": 75.75791647372111,
+      "p95_abs_error_deg": 85.48801423527279
+    },
+    "/compare/g02_gps_course": {
+      "samples": 21,
+      "circular_bias_deg": -3.2653365170777886,
+      "median_abs_error_deg": 4.352821834533854,
+      "p95_abs_error_deg": 16.35549538399778
+    },
+    "/compare/g03_gps_course_raw_gyro": {
+      "samples": 21,
+      "circular_bias_deg": -5.117998459220281,
+      "median_abs_error_deg": 2.055906114000183,
+      "p95_abs_error_deg": 31.085736764357755
+    },
+    "/compare/g04_gps_course_ahrs_rate": {
+      "samples": 21,
+      "circular_bias_deg": -5.1381167986730665,
+      "median_abs_error_deg": 1.9718121469933743,
+      "p95_abs_error_deg": 31.096628830123446
+    }
+  },
+  "imu_yaw_vs_gnss_course": {
+    "samples": 21,
+    "circular_bias_deg": 50.91848586027627,
+    "median_abs_error_deg": 48.45179996636681,
+    "p95_abs_error_deg": 62.08883586683703
+  },
+  "gnss_course_yaw_vs_fix_course": {
+    "samples": 21,
+    "circular_bias_deg": -0.7931615731451221,
+    "median_abs_error_deg": 3.030817557924672,
+    "p95_abs_error_deg": 9.090108539460713
+  },
+  "imu_yaw_rate_consistency": {
+    "samples": 1835,
+    "correlation_dyaw_dt_vs_wz": 0.9475406479934079,
+    "median_abs_difference_rad_s": 0.0021370651402685867,
+    "p95_abs_difference_rad_s": 0.022578185055349503
+  },
+  "tf_pairs": [
+    [
+      "base_link",
+      "ubx"
+    ],
+    [
+      "map",
+      "odom"
+    ],
+    [
+      "map",
+      "utm"
+    ],
+    [
+      "odom",
+      "base_link"
+    ]
+  ],
+  "diagnostic_level_counts": {
+    "0": 1744,
+    "2": 7,
+    "1": 41
+  },
+  "diagnostic_error_messages": [
+    "compare_gps_course: odometry/filtered topic status: No events recorded.",
+    "compare_gps_course_ahrs_rate: odometry/filtered topic status: No events recorded.",
+    "compare_gps_course_raw_gyro: odometry/filtered topic status: No events recorded.",
+    "reference_global_ekf: odometry/filtered topic status: No events recorded."
+  ],
+  "validation_errors": [],
+  "warnings": [
+    "/fix/fusion is also a fusion input, not independent ground truth; trajectory errors are diagnostic only.",
+    "Diagnostics contain error-level statuses; inspect diagnostic_error_messages"
+  ],
+  "four_way": {
+    "group_statistics": {
+      "gps_position": {
+        "count": 301,
+        "duration_s": 90.43977785110474,
+        "effective_rate_hz": 3.317124468106325,
+        "first_stamp_s": 1779809388.81954,
+        "last_stamp_s": 1779809479.2593179
+      },
+      "gps_course": {
+        "count": 279,
+        "duration_s": 90.38093209266663,
+        "effective_rate_hz": 3.0758700265999637,
+        "first_stamp_s": 1779809389.129573,
+        "last_stamp_s": 1779809479.5105052
+      },
+      "gps_course_raw_gyro": {
+        "count": 1809,
+        "duration_s": 90.56505942344666,
+        "effective_rate_hz": 19.963548983571048,
+        "first_stamp_s": 1779809389.129573,
+        "last_stamp_s": 1779809479.6946325
+      },
+      "gps_course_ahrs_rate": {
+        "count": 1809,
+        "duration_s": 90.56505942344666,
+        "effective_rate_hz": 19.963548983571048,
+        "first_stamp_s": 1779809389.129573,
+        "last_stamp_s": 1779809479.6946325
+      }
+    },
+    "first_common_gps_stamp_s": 1779809388.81954,
+    "pairwise": {
+      "gps_position__vs__gps_course": {
+        "position": {
+          "samples": 141,
+          "median_m": 0.0010539463076633957,
+          "p95_m": 0.7603566036833046,
+          "max_m": 2.43902006402526
+        },
+        "yaw": {
+          "samples": 141,
+          "median_deg": 81.4083314726569,
+          "p95_deg": 114.13052776260716,
+          "max_deg": 116.53423212676583
+        },
+        "time": {
+          "samples": 141,
+          "median_s": 0.0,
+          "p95_s": 0.010188579559326172,
+          "max_s": 0.0224912166595459
+        }
+      },
+      "gps_position__vs__gps_course_raw_gyro": {
+        "position": {
+          "samples": 300,
+          "median_m": 0.007872372494034264,
+          "p95_m": 0.5966533989111767,
+          "max_m": 2.8312084281577654
+        },
+        "yaw": {
+          "samples": 300,
+          "median_deg": 71.25957372091517,
+          "p95_deg": 73.5015588064843,
+          "max_deg": 83.4321081212726
+        },
+        "time": {
+          "samples": 300,
+          "median_s": 0.01481163501739502,
+          "p95_s": 0.024872398376464842,
+          "max_s": 0.025143146514892578
+        }
+      },
+      "gps_position__vs__gps_course_ahrs_rate": {
+        "position": {
+          "samples": 300,
+          "median_m": 0.007872710499975937,
+          "p95_m": 0.5966283909577599,
+          "max_m": 2.8312756033010005
+        },
+        "yaw": {
+          "samples": 300,
+          "median_deg": 71.41457455829439,
+          "p95_deg": 73.71252765567169,
+          "max_deg": 83.51620208827941
+        },
+        "time": {
+          "samples": 300,
+          "median_s": 0.01481163501739502,
+          "p95_s": 0.024872398376464842,
+          "max_s": 0.025143146514892578
+        }
+      },
+      "gps_course__vs__gps_course_raw_gyro": {
+        "position": {
+          "samples": 279,
+          "median_m": 0.005224874813893779,
+          "p95_m": 0.3288369735547515,
+          "max_m": 2.275351064496196
+        },
+        "yaw": {
+          "samples": 279,
+          "median_deg": 23.952014681467286,
+          "p95_deg": 107.03455939039468,
+          "max_deg": 126.61671361089071
+        },
+        "time": {
+          "samples": 279,
+          "median_s": 0.01631784439086914,
+          "p95_s": 0.02464640140533447,
+          "max_s": 0.025143146514892578
+        }
+      },
+      "gps_course__vs__gps_course_ahrs_rate": {
+        "position": {
+          "samples": 279,
+          "median_m": 0.005224884362661229,
+          "p95_m": 0.3288509764097973,
+          "max_m": 2.275419001156742
+        },
+        "yaw": {
+          "samples": 279,
+          "median_deg": 23.80839910853854,
+          "p95_deg": 107.28517635149724,
+          "max_deg": 126.81271030583197
+        },
+        "time": {
+          "samples": 279,
+          "median_s": 0.01631784439086914,
+          "p95_s": 0.02464640140533447,
+          "max_s": 0.025143146514892578
+        }
+      },
+      "gps_course_raw_gyro__vs__gps_course_ahrs_rate": {
+        "position": {
+          "samples": 1809,
+          "median_m": 2.3065209851957933e-07,
+          "p95_m": 0.00033056630682505063,
+          "max_m": 0.0031421369245618275
+        },
+        "yaw": {
+          "samples": 1809,
+          "median_deg": 0.1750372761568082,
+          "p95_deg": 0.321488474498588,
+          "max_deg": 0.5170709156885988
+        },
+        "time": {
+          "samples": 1809,
+          "median_s": 0.0,
+          "p95_s": 0.0,
+          "max_s": 0.0
+        }
+      }
+    },
+    "raw_gyro_vs_ahrs_headingspeed": {
+      "samples": 1837,
+      "correlation": 0.9982400911818625,
+      "mean_raw_minus_ahrs_rad_s": 3.605014626818892e-05,
+      "absolute_difference": {
+        "samples": 1837,
+        "median_rad_s": 0.0007989481091499329,
+        "p95_rad_s": 0.009232300519943237,
+        "max_rad_s": 0.0391484797000885
+      },
+      "time_difference": {
+        "samples": 1837,
+        "median_s": 0.0,
+        "p95_s": 0.0,
+        "max_s": 0.0
+      },
+      "raw_variance_rad2_s2": 9.732997035927423e-05,
+      "ahrs_variance_rad2_s2": 9.817432377354431e-05
+    }
+  }
+}

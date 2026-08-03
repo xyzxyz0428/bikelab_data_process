@@ -1,0 +1,234 @@
+{
+  "ok": true,
+  "bag": "/tmp/bikelab_fusion_moving_course_gated_20260723",
+  "reference_fix_topic": "/fix/fusion",
+  "topic_types": {
+    "/fix": "sensor_msgs/msg/NavSatFix",
+    "/fix/fusion": "sensor_msgs/msg/NavSatFix",
+    "/imu/data_clean": "sensor_msgs/msg/Imu",
+    "/gnss/course_imu": "sensor_msgs/msg/Imu",
+    "/odometry/gps": "nav_msgs/msg/Odometry",
+    "/odometry/local": "nav_msgs/msg/Odometry",
+    "/odometry/filtered_global": "nav_msgs/msg/Odometry",
+    "/diagnostics": "diagnostic_msgs/msg/DiagnosticArray",
+    "/tf": "tf2_msgs/msg/TFMessage",
+    "/tf_static": "tf2_msgs/msg/TFMessage"
+  },
+  "topic_statistics": {
+    "/diagnostics": {
+      "count": 4816,
+      "duration_s": 1241.3717875480652,
+      "effective_rate_hz": 3.8787735054866195
+    },
+    "/tf_static": {
+      "count": 2,
+      "duration_s": null,
+      "effective_rate_hz": null
+    },
+    "/imu/data_clean": {
+      "count": 24827,
+      "duration_s": 1241.304548740387,
+      "effective_rate_hz": 19.999926710324367
+    },
+    "/odometry/filtered_global": {
+      "count": 12003,
+      "duration_s": 1241.1541919708252,
+      "effective_rate_hz": 9.670031393071362
+    },
+    "/tf": {
+      "count": 24022,
+      "duration_s": null,
+      "effective_rate_hz": null
+    },
+    "/odometry/local": {
+      "count": 12020,
+      "duration_s": 1241.1541919708252,
+      "effective_rate_hz": 9.683728321390161
+    },
+    "/fix": {
+      "count": 5988,
+      "duration_s": 1241.8148174285889,
+      "effective_rate_hz": 4.821169723515789
+    },
+    "/gnss/course_imu": {
+      "count": 4725,
+      "duration_s": 1133.2653329372406,
+      "effective_rate_hz": 4.168485404698788
+    },
+    "/fix/fusion": {
+      "count": 5763,
+      "duration_s": 1218.1343998908997,
+      "effective_rate_hz": 4.73018412460568
+    },
+    "/odometry/gps": {
+      "count": 1217,
+      "duration_s": 1215.8650059700012,
+      "effective_rate_hz": 1.0001110271529619
+    }
+  },
+  "reference_fix_origin": {
+    "latitude": 51.030632787,
+    "longitude": 13.727950846999999,
+    "altitude": 181.3502
+  },
+  "moving_course_samples": 4723,
+  "trajectory_vs_fix_enu": {
+    "/odometry/gps": {
+      "frame_ids": [
+        "map"
+      ],
+      "child_frame_ids": [
+        ""
+      ],
+      "invalid_value_count": 0,
+      "matched_samples": 1217,
+      "translation_only": {
+        "samples": 1217,
+        "median_m": 0.19719390659871636,
+        "p95_m": 0.33050624429921316,
+        "max_m": 0.37594456002755416,
+        "offset_x_m": 18.257991666456313,
+        "offset_y_m": -10.412103894136536
+      },
+      "rigid_se2": {
+        "samples": 1217,
+        "median_m": 0.18180393809705414,
+        "p95_m": 0.2788486354162961,
+        "max_m": 0.31106865322780347,
+        "rotation_deg_odometry_to_enu": 0.0028240036822200507,
+        "source_centroid_x_m": -556.2350315795094,
+        "source_centroid_y_m": 46.16116274321375,
+        "target_centroid_x_m": -574.5435995581524,
+        "target_centroid_y_m": 56.662781510435615
+      }
+    },
+    "/odometry/local": {
+      "frame_ids": [
+        "odom"
+      ],
+      "child_frame_ids": [
+        "base_link"
+      ],
+      "invalid_value_count": 0,
+      "matched_samples": 8348,
+      "translation_only": {
+        "samples": 8348,
+        "median_m": 3.510123921335235,
+        "p95_m": 6.770628006322955,
+        "max_m": 9.704752415526611,
+        "offset_x_m": 18.334454895083283,
+        "offset_y_m": -10.46093409971289
+      },
+      "rigid_se2": {
+        "samples": 8348,
+        "median_m": 1.6336048110389805,
+        "p95_m": 4.080089468453897,
+        "max_m": 7.113638256559445,
+        "rotation_deg_odometry_to_enu": 0.1107846542219954,
+        "source_centroid_x_m": -552.3276260242875,
+        "source_centroid_y_m": 47.719905597105736,
+        "target_centroid_x_m": -569.4696269123516,
+        "target_centroid_y_m": 55.10098377633215
+      }
+    },
+    "/odometry/filtered_global": {
+      "frame_ids": [
+        "map"
+      ],
+      "child_frame_ids": [
+        "base_link"
+      ],
+      "invalid_value_count": 0,
+      "matched_samples": 8336,
+      "translation_only": {
+        "samples": 8336,
+        "median_m": 0.8170973825534328,
+        "p95_m": 2.6950560645203216,
+        "max_m": 5.972271954772318,
+        "offset_x_m": 18.254954618512137,
+        "offset_y_m": -10.446505658527533
+      },
+      "rigid_se2": {
+        "samples": 8336,
+        "median_m": 0.8226494837127628,
+        "p95_m": 2.689721504100927,
+        "max_m": 6.023871406587361,
+        "rotation_deg_odometry_to_enu": 0.006181235934579848,
+        "source_centroid_x_m": -551.3524373578648,
+        "source_centroid_y_m": 44.7454420643793,
+        "target_centroid_x_m": -569.6496843919235,
+        "target_centroid_y_m": 55.229247791281374
+      }
+    }
+  },
+  "odometry_yaw_vs_gnss_course": {
+    "/odometry/gps": {
+      "samples": 2314,
+      "circular_bias_deg": 98.07554257115808,
+      "median_abs_error_deg": 97.89677568483707,
+      "p95_abs_error_deg": 172.45045337461897
+    },
+    "/odometry/local": {
+      "samples": 4723,
+      "circular_bias_deg": -0.017424222561416087,
+      "median_abs_error_deg": 0.6649690101890865,
+      "p95_abs_error_deg": 3.035249520882097
+    },
+    "/odometry/filtered_global": {
+      "samples": 4723,
+      "circular_bias_deg": -0.02781483365109068,
+      "median_abs_error_deg": 0.6512632773797278,
+      "p95_abs_error_deg": 3.022905783361861
+    }
+  },
+  "imu_yaw_vs_gnss_course": {
+    "samples": 4723,
+    "circular_bias_deg": -24.59641348379264,
+    "median_abs_error_deg": 47.0998182162272,
+    "p95_abs_error_deg": 78.15443740260838
+  },
+  "gnss_course_yaw_vs_fix_course": {
+    "samples": 4687,
+    "circular_bias_deg": -0.055549026798045936,
+    "median_abs_error_deg": 0.9119788611376011,
+    "p95_abs_error_deg": 3.8386853536356176
+  },
+  "imu_yaw_rate_consistency": {
+    "samples": 24825,
+    "correlation_dyaw_dt_vs_wz": 0.9335329276993948,
+    "median_abs_difference_rad_s": 0.010733474299034651,
+    "p95_abs_difference_rad_s": 0.04428621615811118
+  },
+  "tf_pairs": [
+    [
+      "base_link",
+      "ubx"
+    ],
+    [
+      "map",
+      "odom"
+    ],
+    [
+      "map",
+      "utm"
+    ],
+    [
+      "odom",
+      "base_link"
+    ]
+  ],
+  "diagnostic_level_counts": {
+    "0": 4816,
+    "2": 2,
+    "1": 4814
+  },
+  "diagnostic_error_messages": [
+    "ekf_global_node: odometry/filtered topic status: No events recorded.",
+    "ekf_local_node: odometry/filtered topic status: No events recorded."
+  ],
+  "validation_errors": [],
+  "warnings": [
+    "/fix/fusion is also a fusion input, not independent ground truth; trajectory errors are diagnostic only.",
+    "Diagnostics contain error-level statuses; inspect diagnostic_error_messages"
+  ]
+}

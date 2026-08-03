@@ -1,0 +1,34 @@
+# Private local snapshot retained for recovery; never publish.
+archive/*
+!archive/README.md
+
+# Raw dataset files are inventoried but not committed by default.
+data/raw/*
+!data/raw/README.md
+
+# Large generated ROS bags remain local.
+results/**/*.db3
+results/**/*.mcap
+results/**/*.bag
+
+# New local runs are reproducible and should be reviewed before publication.
+results/local_runs/*
+!results/local_runs/README.md
+
+# ROS 2 and Python build products.
+scripts/ros2_ws/build/
+scripts/ros2_ws/install/
+scripts/ros2_ws/log/
+**/__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+
+# Runtime and editor artifacts.
+*.log
+*.tmp
+*.bak
+*.bak.*
+launch_params_*
+.DS_Store
+
