@@ -3,7 +3,7 @@
 <package format="3">
   <name>bikelab_process</name>
   <version>0.1.0</version>
-  <description>Offline GNSS and IMU preprocessing, replay, and fusion tools.</description>
+  <description>ROS 2 tools for GNSS/IMU test-segment replay and fusion.</description>
   <maintainer email="zhangxinyu0428@gmail.com">bikelab_ws</maintainer>
   <license>MIT</license>
 

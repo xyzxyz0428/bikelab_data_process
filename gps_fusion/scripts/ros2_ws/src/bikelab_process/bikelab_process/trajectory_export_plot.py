@@ -31,11 +31,7 @@ def sanitize_topic(topic_name):
 
 
 def local_enu_from_llh(lat, lon, lat0, lon0):
-    """
-    Simple local tangent approximation.
-    x = East, y = North.
-    Good enough for short cycling routes.
-    """
+    """Use an equirectangular approximation for a short ENU trajectory."""
     lat_rad = math.radians(lat)
     lon_rad = math.radians(lon)
     lat0_rad = math.radians(lat0)
@@ -74,7 +70,7 @@ def open_reader(bag_uri, storage_id):
 
 def main():
     parser = argparse.ArgumentParser(
-        description="Export /fix and odometry trajectories from ROS2 bag and plot XY trajectory."
+        description="Export and plot /fix and odometry from a ROS 2 bag."
     )
 
     parser.add_argument(

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate a non-overwriting SHA-256 manifest for selected release paths."""
+"""Generate a non-overwriting SHA-256 manifest for selected paths."""
 
 from __future__ import annotations
 
@@ -63,7 +63,7 @@ def selected_files(root: Path, selected: list[str], excludes: list[str]) -> list
         )
         if unresolved.is_symlink():
             raise ValueError(
-                f"Selected release path is an unsupported symlink: {unresolved}"
+                f"Selected path is an unsupported symlink: {unresolved}"
             )
         path = unresolved.resolve()
         try:
@@ -79,7 +79,7 @@ def selected_files(root: Path, selected: list[str], excludes: list[str]) -> list
                 continue
             if candidate.is_symlink():
                 raise ValueError(
-                    f"Selected release path contains an unsupported symlink: "
+                    f"Selected path contains an unsupported symlink: "
                     f"{relative}"
                 )
             if candidate.is_file():
@@ -187,7 +187,7 @@ def publish_outputs(
     manifest_published = False
     checksums_published = False
     try:
-        # Hard-link publication gives O_EXCL-like semantics: link(2) fails if
+        # Hard-linking gives O_EXCL-like semantics: link(2) fails if
         # another process creates a destination after the preflight check.
         os.link(manifest_temp, manifest)
         manifest_published = True
@@ -234,7 +234,7 @@ def generate_manifest(
 
     files = selected_files(root, includes, excludes)
     if not files:
-        raise ValueError("The selected release paths contain no regular files")
+        raise ValueError("The selected paths contain no regular files")
     tracked = tracked_files(root)
     rows: list[dict[str, Any]] = []
     for path in files:

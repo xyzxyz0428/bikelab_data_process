@@ -99,7 +99,7 @@ class ImuFilePlayer(Node):
         self.declare_parameter("topic", "/imu/data")
         self.declare_parameter("frame_id", "imu_link")
 
-        # Your N100 heading appears to be rad.
+        # The test file stores heading in radians.
         self.declare_parameter("angle_unit", "rad")  # rad or deg
 
         # heading_north_to_enu:
@@ -113,8 +113,7 @@ class ImuFilePlayer(Node):
         # heading_as_enu:
         #   use heading directly as ENU yaw
         self.declare_parameter("orientation_mode", "heading_north_to_enu")
-        # Extra yaw mounting correction if needed.
-        # Keep 0 at first.
+        # Optional mounting yaw correction.
         self.declare_parameter("mount_yaw_offset_rad", 0.0)
 
         # dtype 64 = raw IMU gyro/acc
@@ -133,15 +132,10 @@ class ImuFilePlayer(Node):
         self.declare_parameter("acc_unit", "mps2")     # mps2 or g
 
         self.declare_parameter("time_offset_ns", 0)
-        # A GNSS bag often starts later than the IMU logger.  Without this,
-        # every older IMU row is published in one burst on the first /clock
-        # message and can corrupt filter initialization.
+        # Skip IMU rows older than the first bag clock to avoid a startup burst.
         self.declare_parameter("skip_rows_before_first_clock", True)
 
-        # Covariance handling:
-        #   fixed           -> use the constant values below
-        #   estimate_static -> estimate sensor repeatability from a stationary
-        #                      interval in the same input file, then apply floors
+        # Use fixed covariances or estimate them from a stationary interval.
         self.declare_parameter("covariance_mode", "fixed")
         self.declare_parameter("static_start_s", 0.0)
         self.declare_parameter("static_duration_s", 10.0)
@@ -151,17 +145,14 @@ class ImuFilePlayer(Node):
         self.declare_parameter("static_acc_norm_std_max_mps2", 0.15)
         self.declare_parameter("covariance_report_path", "")
 
-        # Fixed covariance values and conservative lower bounds.
-        # These are variances, not standard deviations.
+        # Values below are variances; floors bound the static estimates.
         self.declare_parameter("orientation_cov_roll", 0.05)
         self.declare_parameter("orientation_cov_pitch", 0.05)
         self.declare_parameter("orientation_cov_yaw", 0.10)
         self.declare_parameter("gyro_cov", 0.01)
         self.declare_parameter("acc_cov", 0.20)
 
-        # Static noise alone does not capture absolute heading error, magnetic
-        # disturbance, mounting error, or long-term drift. The floors prevent
-        # unrealistically small covariances.
+        # Floors cover errors not measured by static repeatability.
         self.declare_parameter("orientation_cov_floor_roll", 0.05)
         self.declare_parameter("orientation_cov_floor_pitch", 0.05)
         self.declare_parameter("orientation_cov_floor_yaw", 0.10)
@@ -468,9 +459,7 @@ class ImuFilePlayer(Node):
             for key in gyro_columns
         ]
 
-        # When z angular velocity is published from the AHRS solution, its
-        # covariance must be estimated from that same source.  A constant sign
-        # change does not alter variance.
+        # Use AHRS headingspeed variance when it supplies angular_velocity.z.
         if self.yaw_rate_source == "ahrs_headingspeed":
             heading_speeds = [
                 self.convert_gyro(
@@ -702,38 +691,6 @@ class ImuFilePlayer(Node):
         msg.orientation_covariance[4] = self.orientation_cov[1]
         msg.orientation_covariance[8] = self.orientation_cov[2]
 
-        # gx = self.convert_gyro(get_float(row, "gyro_x", 0.0))
-        # gy = self.convert_gyro(get_float(row, "gyro_y", 0.0))
-        # gz = self.convert_gyro(get_float(row, "gyro_z", 0.0))
-
-        # ax = self.convert_acc(get_float(row, "acc_x", 0.0))
-        # ay = self.convert_acc(get_float(row, "acc_y", 0.0))
-        # az = self.convert_acc(get_float(row, "acc_z", 0.0))
-
-
-
-
-        # gx_imu = self.convert_gyro(get_float(row, "gyro_x", 0.0))
-        # gy_imu = self.convert_gyro(get_float(row, "gyro_y", 0.0))
-        # gz_imu = self.convert_gyro(get_float(row, "gyro_z", 0.0))
-
-        # ax_imu = self.convert_acc(get_float(row, "acc_x", 0.0))
-        # ay_imu = self.convert_acc(get_float(row, "acc_y", 0.0))
-        # az_imu = self.convert_acc(get_float(row, "acc_z", 0.0))
-
-        # # IMU mounting: base_link -> imu_link has roll = 180 deg
-        # # Therefore y and z axes are flipped when converting imu_link to base_link.
-        # gx =  gx_imu
-        # gy = -gy_imu
-        # gz = -gz_imu
-
-        # ax =  ax_imu
-        # ay = -ay_imu
-        # az = -az_imu
-
-
-
-
         gx = self.convert_gyro(get_float(row, "gyro_x", 0.0))
         gy = self.convert_gyro(get_float(row, "gyro_y", 0.0))
         gz = self.convert_gyro(get_float(row, "gyro_z", 0.0))
@@ -742,11 +699,7 @@ class ImuFilePlayer(Node):
         ay = self.convert_acc(get_float(row, "acc_y", 0.0))
         az = self.convert_acc(get_float(row, "acc_z", 0.0))
 
-        # Convert IMU mounting frame to base_link frame if requested.
-        # Your N100 installation:
-        #   IMU  frame: x forward, y right, z down  = FRD
-        #   base frame: x forward, y left,  z up    = FLU
-        # Therefore y and z need sign flips.
+        # Convert FRD sensor axes to ROS FLU by flipping y and z.
         if self.axis_conversion == "frd_to_flu":
             gy = -gy
             gz = -gz
@@ -756,27 +709,16 @@ class ImuFilePlayer(Node):
             self.get_logger().warn(
                 f"Unknown axis_conversion={self.axis_conversion}; using raw axes."
             )
-
-
-
-
-
-        # Default: use converted raw gyro_z.
         wz = gz
 
-        # Clean test: use AHRS headingspeed, because heading and headingspeed
-        # come from the same AHRS solution.
+        # Optionally use AHRS headingspeed as the yaw rate.
         if self.yaw_rate_source == "ahrs_headingspeed":
             headingspeed = self.convert_gyro(
                 get_float(row, "headingspeed", float("nan"))
             )
 
             if math.isfinite(headingspeed):
-                # For your verified convention:
-                # yaw = pi/2 - heading + mount_yaw_offset
-                # with mount_yaw_offset = -pi
-                # derivative is still:
-                # yaw_rate = - d(heading)/dt
+                # For yaw = pi/2 - heading + offset, yaw_rate = -headingspeed.
                 wz = -headingspeed
             else:
                 self.get_logger().warn(

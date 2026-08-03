@@ -1,6 +1,6 @@
-# Historical Full Four-Way Run
+# Historical Four-Way Reference Test
 
-Status: historical formal artifact.
+Status: historical reference-test output.
 
 Processing parameters:
 
@@ -14,20 +14,19 @@ recorded span:  1240.963506598 s
 messages:       363509
 ```
 
-The archived output was originally written to:
+Original output path:
 
 ```text
 /tmp/bikelab_four_way_formal_5f3tkU/result
 ```
 
-The immutable report retains that original path for provenance.
+The report retains this path as run metadata.
 
 Use `four_way_evaluation_v3.json`. It correctly marks the position-only
 baseline yaw as unobservable and suppresses meaningless pairwise yaw metrics.
 
-Known limitation: the bag also records an isolated
+Limitations: the bag also records an isolated
 `/compare/g01_gps_position` node that was later removed because yaw was
 unobservable. It did not publish TF or feed Groups 2--4. The exact historical
-source commit was not preserved, so reproduce the full run with the current
-fixed source before final paper publication.
-
+source commit was not preserved, so this output is not the fixed-source
+reference test.

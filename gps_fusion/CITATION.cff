@@ -1,11 +1,10 @@
 cff-version: 1.2.0
 message: >-
-  If you use this software, please cite the versioned software release. Add the
-  associated BikeLab dataset paper once its citation becomes available.
-title: BikeLab GNSS/IMU Fusion Processing
+  Please cite this repository and the commit used for your run.
+title: BikeLab GNSS/IMU Fusion Test
 type: software
 authors:
-  - name: BikeLab contributors
+  - name: Xinyu Zhang
 repository-code: https://github.com/xyzxyz0428/bikelab_data_process
 version: 0.1.0-dev
 license: MIT

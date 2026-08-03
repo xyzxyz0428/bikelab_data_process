@@ -89,7 +89,7 @@ class FixAfterCourseGate(Node):
         self.unlock_after_ns = course_stamp_ns + self.settle_time_ns
 
     def fix_callback(self, msg):
-        """Unlock at the timestamp threshold, then forward fixes forever."""
+        """Open at the timestamp threshold, then forward later fixes."""
         if not self.unlocked:
             if self.unlock_after_ns is None:
                 return
@@ -100,7 +100,7 @@ class FixAfterCourseGate(Node):
 
             self.unlocked = True
             self.get_logger().info(
-                'GNSS fix gate unlocked permanently at '
+                'GNSS fix gate opened at '
                 f'{msg.header.stamp.sec}.'
                 f'{msg.header.stamp.nanosec:09d}'
             )

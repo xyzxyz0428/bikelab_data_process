@@ -1,4 +1,4 @@
-"""Run a fair four-way GNSS/course/yaw-rate ablation in one bag replay."""
+"""Run four GNSS/course/yaw-rate variants from one bag replay."""
 
 from pathlib import Path
 
@@ -62,8 +62,7 @@ def imu_player(name, topic, yaw_rate_source, imu_file):
             'static_duration_s': 10.0,
             'min_static_samples': 100,
             'require_static_window': True,
-            # Orientation is recorded only for diagnostics. Comparison EKFs
-            # select angular_velocity.z and never fuse this orientation.
+            # Comparison EKFs use angular_velocity.z; orientation is diagnostic.
             'orientation_cov_floor_roll': 999.0,
             'orientation_cov_floor_pitch': 999.0,
             'orientation_cov_floor_yaw': 0.7,
@@ -86,7 +85,7 @@ def ekf_node(name, output_topic, config_file):
 
 
 def generate_launch_description():
-    """Assemble the shared-reference four-way comparison pipeline."""
+    """Assemble the four-way comparison with shared inputs and map transform."""
     bag = LaunchConfiguration('bag')
     imu_file = LaunchConfiguration('imu_file')
     output_bag = LaunchConfiguration('output_bag')

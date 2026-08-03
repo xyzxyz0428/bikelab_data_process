@@ -1,21 +1,9 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 
-"""
-No-pandas heading convention check.
+"""Compare AHRS heading conventions with GNSS course.
 
-This version avoids pandas/numpy/matplotlib, and fixes the important bug:
-  - If GNSS CSV has vel_n/vel_e, use them as velocity.
-  - If GNSS CSV has x_east_m/y_north_m, derive course from position differences.
-  - Never treat x_east_m/y_north_m as velocity columns.
-
-Inputs:
-  --imu-csv: FDILink logger CSV with dtype=65 AHRS rows and heading/headingspeed.
-  --gnss-csv: either /ubx_nav_vel_ned CSV or fix_enu CSV.
-
-Output:
-  heading_convention_summary.csv
-  heading_convention_matched_samples.csv
+Use vel_n/vel_e when available; otherwise derive course from ENU positions.
 """
 
 import argparse
@@ -111,8 +99,7 @@ def find_position_cols(fieldnames):
 
 
 def find_velocity_cols(fieldnames):
-    # Strict on purpose: do NOT match generic "north" / "east",
-    # because fix_enu position columns such as x_east_m/y_north_m are not velocities.
+    # Match exact velocity names so ENU position columns are not misclassified.
     vn = find_exact(fieldnames, [
         "vel_n", "vel_north", "v_n", "vn", "north_velocity",
         "velocity_north", "veln"
@@ -242,7 +229,7 @@ def read_gnss_course(path, speed_unit):
                 raw.append(("position", t_ns, x, y))
             else:
                 raise RuntimeError(
-                    "Cannot find strict velocity columns vel_n/vel_e or position columns x_east_m/y_north_m. "
+                    "Expected vel_n/vel_e or x_east_m/y_north_m; "
                     f"columns={fieldnames}"
                 )
 
@@ -371,7 +358,7 @@ def gradient(vals, ts):
 
 
 def main():
-    ap = argparse.ArgumentParser()
+    ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--imu-csv", required=True)
     ap.add_argument("--gnss-csv", required=True)
     ap.add_argument("--outdir", required=True)
@@ -494,7 +481,7 @@ def main():
     print(f"Speed threshold: {args.speed_threshold:.3f} m/s")
     print(f"Time tolerance: {args.time_tolerance_ms:.1f} ms")
 
-    print("\n=== Candidate ranking: smaller median_abs_error_deg is better ===")
+    print("\n=== Candidate ranking by median absolute error ===")
     cols = [
         "candidate",
         "yaw_rate_from_headingspeed",
@@ -510,10 +497,10 @@ def main():
         print(",".join(str(r[c]) for c in cols))
 
     best = summary_rows[0]
-    print("\n=== Recommendation ===")
-    print(f"Best candidate: {best['candidate']}")
+    print("\n=== Ranking result ===")
+    print(f"Lowest-error candidate for this input: {best['candidate']}")
     print(f"Meaning: {best['meaning']}")
-    print(f"Use yaw_rate from AHRS as: {best['yaw_rate_from_headingspeed']}")
+    print(f"AHRS yaw-rate conversion: {best['yaw_rate_from_headingspeed']}")
     print(f"Wrote summary: {summary_path}")
     print(f"Wrote matched samples: {matched_path}")
 

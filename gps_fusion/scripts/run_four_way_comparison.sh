@@ -48,14 +48,14 @@ done
 for installed_file in "${installed_yaml}" "${installed_launch}"; do
   if [[ ! -e "${installed_file}" ]]; then
     echo "Installed runtime file not found: ${installed_file}" >&2
-    echo "Run scripts/build_ros2_workspace.sh before the experiment." >&2
+    echo "Run scripts/build_ros2_workspace.sh before this comparison." >&2
     exit 2
   fi
 done
 if ! cmp -s "${source_yaml}" "${installed_yaml}" || \
    ! cmp -s "${source_launch}" "${installed_launch}"; then
   echo "Installed launch/config does not match the current source tree." >&2
-  echo "Run scripts/build_ros2_workspace.sh before the experiment." >&2
+  echo "Run scripts/build_ros2_workspace.sh before this comparison." >&2
   exit 2
 fi
 if [[ ! -d "${bag_path}" ]]; then
@@ -85,9 +85,9 @@ git_root="$(git -C "${repo_root}" rev-parse --show-toplevel)"
 git_scope="$(realpath --relative-to="${git_root}" "${repo_root}")"
 scope_status="$(git -C "${git_root}" status --porcelain=v1 --untracked-files=all -- "${git_scope}")"
 if [[ -n "${scope_status}" && "${ALLOW_DIRTY_GPS_FUSION:-0}" != "1" ]]; then
-  echo "Refusing a formal run from a dirty gps_fusion scope:" >&2
+  echo "Clean run requires a clean gps_fusion scope:" >&2
   echo "${scope_status}" >&2
-  echo "Commit the experiment code or set ALLOW_DIRTY_GPS_FUSION=1 for a non-paper run." >&2
+  echo "Commit the changes or set ALLOW_DIRTY_GPS_FUSION=1 for a local dirty-tree run." >&2
   exit 2
 fi
 

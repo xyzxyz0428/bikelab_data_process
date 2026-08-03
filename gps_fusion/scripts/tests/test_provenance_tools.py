@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Regression tests for release manifest and run provenance tools."""
+"""Regression tests for manifest and run-metadata tools."""
 
 from __future__ import annotations
 
@@ -241,7 +241,7 @@ class ManifestTests(unittest.TestCase):
 
             def fail_second_link(source, destination):
                 if Path(destination) == checksums:
-                    raise FileExistsError("simulated publication race")
+                    raise FileExistsError("simulated output race")
                 return real_link(source, destination)
 
             with mock.patch.object(

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Validate an offline GNSS bag and an FDILink IMU CSV before fusion."""
+"""Check a GNSS bag and an FDILink IMU CSV before replay."""
 
 import argparse
 import bisect
@@ -307,9 +307,7 @@ def build_report(args):
             if abs(delta) > 2.0:
                 errors.append(
                     f'Bag {label} storage time and /fix header time differ '
-                    f'by {delta:.3f} s. This is usually a replay-recorded '
-                    'bag made without --use-sim-time and is unsafe as a '
-                    'fusion input.'
+                    f'by {delta:.3f} s; check --use-sim-time.'
                 )
 
     if imu['invalid_timestamp_rows']:
@@ -358,7 +356,7 @@ def build_report(args):
             warnings.append(
                 'IMU starts '
                 f'{overlap["imu_lead_before_bag_s"]:.3f} s before the bag; '
-                'skip_rows_before_first_clock must remain enabled'
+                'keep skip_rows_before_first_clock enabled'
             )
 
     return {
@@ -372,7 +370,7 @@ def build_report(args):
 
 
 def print_report(report):
-    print('=== GPS/IMU Fusion Preflight Check ===')
+    print('=== GPS/IMU Input Check ===')
     print(f'Bag DB3: {report["bag"]["db3"]}')
     for topic in ('/fix', '/ubx_nav_vel_ned'):
         info = report['bag']['topics'].get(topic)

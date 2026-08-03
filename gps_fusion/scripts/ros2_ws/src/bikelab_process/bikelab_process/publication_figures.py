@@ -1,11 +1,5 @@
 #!/usr/bin/env python3
-"""Generate publication figures from a four-way fusion result bag.
-
-The program deliberately refuses to use an existing output path.  It reads
-the result and optional RTK inputs but never modifies them.  Plotting uses
-pycairo rather than matplotlib so SVG and PNG output do not depend on the
-local NumPy/matplotlib ABI combination.
-"""
+"""Generate comparison figures from a four-way fusion result bag."""
 
 import argparse
 import bisect
@@ -186,7 +180,7 @@ def text(context, x, y, value, size=25, anchor='left', color='#222222'):
 
 
 class Axes:
-    """Minimal publication-style Cartesian axes for cairo."""
+    """Cartesian axes drawn with Cairo."""
 
     def __init__(
         self, context, xlim, ylim, title, xlabel, ylabel,
@@ -462,7 +456,7 @@ def course_errors(courses, odometry, tolerance):
 
 
 def translation_only_errors(fix_points, odometry, tolerance):
-    """Reproduce evaluator translation alignment and retain every error."""
+    """Apply the evaluator's translation alignment and retain every error."""
     matches = match_trajectory(fix_points, odometry, tolerance)
     if not matches:
         return [], None, None
@@ -1166,7 +1160,7 @@ def write_csv(path, fieldnames, rows):
 
 
 def add_summary(rows, section, group, metric, value, unit='', samples=''):
-    """Append one publication summary row."""
+    """Append one summary row."""
     rows.append({
         'section': section,
         'group': group,
@@ -1297,7 +1291,7 @@ def generate(args):
         generated += render(
             figures / 'trajectory_all',
             lambda context: trajectory_figure(
-                context, trajectories, 'Four-way ENU trajectory comparison'
+                context, trajectories, 'Test-segment ENU trajectory comparison'
             ),
         )
         auto_limits, auto_spread = automatic_zoom(
@@ -1307,7 +1301,7 @@ def generate(args):
             figures / 'trajectory_zoom_auto',
             lambda context: trajectory_figure(
                 context, trajectories,
-                'Four-way ENU trajectory comparison: automatic local view',
+                'Test-segment ENU trajectory comparison: automatic local view',
                 auto_limits,
             ),
         )
@@ -1317,7 +1311,7 @@ def generate(args):
                 figures / f'trajectory_zoom_manual_{index:02d}',
                 lambda context, limits=limits, index=index: trajectory_figure(
                     context, trajectories,
-                    f'Four-way ENU trajectory comparison: local view {index}',
+                    f'Test-segment ENU trajectory comparison: local view {index}',
                     limits,
                 ),
             )
@@ -1642,8 +1636,8 @@ def generate(args):
         generated.append(output / 'publication_summary.csv')
 
         captions = [
-            'trajectory_all: Four-way trajectories in the common ENU-aligned '
-            'map frame.',
+            'trajectory_all: Four trajectories for the test segment in the '
+            'common ENU-aligned map frame.',
             'trajectory_zoom_auto: Local view centered on the largest '
             'simultaneous inter-group position spread.',
             'position_discrepancy_cdf: Empirical CDF of planar discrepancy '
@@ -1719,8 +1713,7 @@ def generate(args):
         )
         return manifest
     except (RuntimeError, OSError, ValueError):
-        # The directory was created by this process and did not exist before.
-        # Leave it intact for diagnosis; existing user data is never removed.
+        # Keep the newly created directory for diagnosis.
         raise
 
 
@@ -1772,7 +1765,7 @@ def main():
         manifest = generate(args)
     except (RuntimeError, OSError, ValueError, json.JSONDecodeError) as error:
         raise SystemExit(f'[ERROR] {error}') from None
-    print(f'[OK] Publication figures: {Path(args.out).resolve()}')
+    print(f'[OK] Comparison figures: {Path(args.out).resolve()}')
     print(f'[OK] Generated files: {len(manifest["generated_files"])}')
     for warning in manifest['warnings']:
         print(f'[WARNING] {warning}')

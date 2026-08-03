@@ -7,10 +7,8 @@ reference_local_ekf:
     publish_tf: true
     print_diagnostics: true
 
-    # Explicit robot_localization 3.5.4 defaults. State order:
-    # x, y, z, roll, pitch, yaw, vx, vy, vz, vroll, vpitch, vyaw, ax, ay, az.
-    # Keeping these values in the experiment config prevents installed-package
-    # defaults from silently changing the reproduced result.
+    # robot_localization 3.5.4 defaults. State order: x, y, z, roll, pitch,
+    # yaw, vx, vy, vz, vroll, vpitch, vyaw, ax, ay, az.
     process_noise_covariance: [
       0.05, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0,
       0.0, 0.05, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0,
@@ -100,10 +98,8 @@ reference_global_ekf:
     publish_tf: true
     print_diagnostics: true
 
-    # Explicit robot_localization 3.5.4 defaults. State order:
-    # x, y, z, roll, pitch, yaw, vx, vy, vz, vroll, vpitch, vyaw, ax, ay, az.
-    # Keeping these values in the experiment config prevents installed-package
-    # defaults from silently changing the reproduced result.
+    # robot_localization 3.5.4 defaults. State order: x, y, z, roll, pitch,
+    # yaw, vx, vy, vz, vroll, vpitch, vyaw, ax, ay, az.
     process_noise_covariance: [
       0.05, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0,
       0.0, 0.05, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0,
@@ -190,10 +186,8 @@ compare_gps_course:
     publish_tf: false
     print_diagnostics: true
 
-    # Explicit robot_localization 3.5.4 defaults. State order:
-    # x, y, z, roll, pitch, yaw, vx, vy, vz, vroll, vpitch, vyaw, ax, ay, az.
-    # Keeping these values in the experiment config prevents installed-package
-    # defaults from silently changing the reproduced result.
+    # robot_localization 3.5.4 defaults. State order: x, y, z, roll, pitch,
+    # yaw, vx, vy, vz, vroll, vpitch, vyaw, ax, ay, az.
     process_noise_covariance: [
       0.05, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0,
       0.0, 0.05, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0,
@@ -268,10 +262,8 @@ compare_gps_course_raw_gyro:
     publish_tf: false
     print_diagnostics: true
 
-    # Explicit robot_localization 3.5.4 defaults. State order:
-    # x, y, z, roll, pitch, yaw, vx, vy, vz, vroll, vpitch, vyaw, ax, ay, az.
-    # Keeping these values in the experiment config prevents installed-package
-    # defaults from silently changing the reproduced result.
+    # robot_localization 3.5.4 defaults. State order: x, y, z, roll, pitch,
+    # yaw, vx, vy, vz, vroll, vpitch, vyaw, ax, ay, az.
     process_noise_covariance: [
       0.05, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0,
       0.0, 0.05, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0,
@@ -359,10 +351,8 @@ compare_gps_course_ahrs_rate:
     publish_tf: false
     print_diagnostics: true
 
-    # Explicit robot_localization 3.5.4 defaults. State order:
-    # x, y, z, roll, pitch, yaw, vx, vy, vz, vroll, vpitch, vyaw, ax, ay, az.
-    # Keeping these values in the experiment config prevents installed-package
-    # defaults from silently changing the reproduced result.
+    # robot_localization 3.5.4 defaults. State order: x, y, z, roll, pitch,
+    # yaw, vx, vy, vz, vroll, vpitch, vyaw, ax, ay, az.
     process_noise_covariance: [
       0.05, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0,
       0.0, 0.05, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0,

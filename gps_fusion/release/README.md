@@ -1,22 +1,11 @@
-# Release Artifacts
+# Artifact Snapshots
 
-This directory contains release-level inventories and checksums generated from
-an explicitly selected set of source, documentation, input, result, and figure
-paths. It must never contain the private `archive/` snapshot.
+This directory contains manifests and checksums created for earlier repository
+snapshots. They are kept for traceability, not as a dataset release.
 
-Generate a new, non-overwriting inventory with
-`scripts/generate_artifact_manifest.py`. Each paper release should use a new
-versioned filename and should be generated only after the final result bag,
-evaluation reports, figures, and owner-approved metadata are complete.
+`MANIFEST_v0.1.0-dev_3268094.csv` was generated before the later documentation
+cleanup. Verify it only against the commit represented by that snapshot.
 
-Large raw and processed data files are represented by hashes and are not
-committed to normal Git history. Public data distribution remains prohibited
-until the decisions in `docs/RELEASE_DECISIONS_REQUIRED.md` are resolved.
-
-For the fixed-source four-way experiment generated from commit `3268094`, use:
-
-- `results/MANIFEST_v0.1.0-dev_3268094.csv` and its checksum list for the
-  complete non-local result inventory, including hashes of local result bags;
-- `release/MANIFEST_v0.1.0-dev_3268094.csv` and its checksum list for the
-  code/documentation/derived-artifact release candidate, which excludes raw
-  data, ROS bag databases, runtime logs, build products, and `archive/`.
+New inventories must use a new filename. `generate_artifact_manifest.py`
+excludes raw data, bags, logs, build outputs, caches, and `archive/` when those
+paths are supplied as exclusions.

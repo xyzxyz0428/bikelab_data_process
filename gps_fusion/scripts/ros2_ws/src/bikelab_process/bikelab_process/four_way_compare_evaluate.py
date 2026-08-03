@@ -21,9 +21,8 @@ from bikelab_process.fusion_result_evaluate import (
 
 
 GROUP_TOPICS = {
-    # Position-only is the direct common GPS odometry. A 15-state
-    # robot_localization EKF with no yaw/yaw-rate input correctly reports yaw
-    # as unobservable, so it is not a valid implementation of this baseline.
+    # G1 uses common GPS odometry directly; without a yaw input, yaw is
+    # unobservable and a position-only EKF is not a valid substitute.
     'gps_position': '/odometry/gps_common',
     'gps_course': '/compare/g02_gps_course',
     'gps_course_raw_gyro': '/compare/g03_gps_course_raw_gyro',
@@ -105,7 +104,7 @@ def pair_odometry(left, right, tolerance, compare_yaw=True):
 
 
 def rate_comparison(raw_rows, ahrs_rows, tolerance):
-    """Compare the two published ROS yaw-rate measurements."""
+    """Compare the two recorded ROS yaw-rate measurements."""
     ahrs_points = sorted(
         (
             header_time,
@@ -246,8 +245,8 @@ def format_number(value, digits=4):
 
 
 def print_summary(result):
-    """Print the comparison metrics most useful for choosing a rate source."""
-    print('=== Fair Four-Way Single-Replay Comparison ===')
+    """Print the comparison summary."""
+    print('=== Four-Way Single-Replay Comparison ===')
     four_way = result['four_way']
     print('Group outputs:')
     for name, stats in four_way['group_statistics'].items():

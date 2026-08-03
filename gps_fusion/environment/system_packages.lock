@@ -1,4 +1,4 @@
-# Captured on 2026-08-03 for the paper reproduction run.
+# Captured on 2026-08-03 for the fixed-commit test run.
 ubuntu=22.04
 architecture=x86_64
 kernel=6.8.0-136-generic
@@ -23,6 +23,5 @@ ros-humble-rmw-fastrtps-cpp=6.2.9-1jammy.20251222.190000
 ros-humble-fastrtps=2.6.11-1jammy.20251222.183752
 ros-humble-tf2-ros=0.25.18-1jammy.20251228.095243
 
-# The user-site NumPy shadows the Ubuntu NumPy package. The publication-figure
-# tool intentionally uses pycairo directly because the installed apt
-# matplotlib binary is incompatible with NumPy 2.2.6 in this environment.
+# The user-site NumPy shadows the Ubuntu package. The figure tool uses pycairo
+# because the installed matplotlib build is incompatible with NumPy 2.2.6.

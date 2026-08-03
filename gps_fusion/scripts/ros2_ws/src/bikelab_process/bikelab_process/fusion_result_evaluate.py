@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Evaluate timing, frames, trajectory shape, and yaw consistency in a fused bag."""
+"""Check timing, frames, trajectory shape, and yaw consistency in a fused bag."""
 
 import argparse
 import bisect
@@ -395,8 +395,8 @@ def evaluate(args):
         )
     if args.course_topic not in raw:
         warnings.append(
-            f'Missing GNSS course topic: {args.course_topic}; this may be a '
-            'historical AHRS-yaw experiment'
+            f'Missing GNSS course topic: {args.course_topic}; '
+            'yaw-course metrics are unavailable'
         )
 
     fix_messages = raw[fix_topic]
@@ -487,7 +487,7 @@ def evaluate(args):
         if 'odom' in frames and topic == '/odometry/filtered_global':
             warnings.append(
                 '/odometry/filtered_global is in odom, not map; absolute ENU '
-                'overlap is not expected with the historical configuration'
+                'overlap is not expected'
             )
         expected_frame = None
         if topic == '/odometry/local':
@@ -611,8 +611,8 @@ def format_number(value, digits=3):
 
 
 def print_result(result):
-    print('=== Automated GPS/IMU Fusion Result Evaluation ===')
-    print(f'Position reference topic: {result["reference_fix_topic"]}')
+    print('=== GPS/IMU Fusion Result Check ===')
+    print(f'Position comparison topic: {result["reference_fix_topic"]}')
     for topic, stats in result['topic_statistics'].items():
         print(
             f'{topic}: {stats["count"]} messages, '

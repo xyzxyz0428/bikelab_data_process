@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Capture immutable start/end provenance for an offline fusion run."""
+"""Capture start/end metadata for an offline fusion run."""
 
 from __future__ import annotations
 
@@ -292,7 +292,7 @@ def begin(args: argparse.Namespace) -> int:
         or not git_stable
     ):
         raise RuntimeError(
-            "A formal run requires a clean, stable Git scope during capture"
+            "Clean-run capture requires a clean, stable Git scope"
         )
     payload = {
         "schema_version": 2,

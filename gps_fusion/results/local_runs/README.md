@@ -1,6 +1,5 @@
-# Local Reproduction Runs
+# Local Test Runs
 
-New outputs are written here and ignored by Git until explicitly reviewed.
-Never reuse an existing output directory because the launch and evaluator
-intentionally refuse to overwrite results.
-
+New test outputs are written here and ignored by Git until reviewed. Use a new
+output directory for every run; the launch and evaluator do not overwrite
+existing results.

@@ -19,7 +19,7 @@ setup(
     zip_safe=True,
     maintainer="bikelab_ws",
     maintainer_email="zhangxinyu0428@gmail.com",
-    description="BikeLab processing nodes for GNSS/IMU fusion preprocessing",
+    description="ROS 2 tools for GNSS/IMU test-segment replay and fusion",
     license="MIT",
     tests_require=["pytest"],
     entry_points={

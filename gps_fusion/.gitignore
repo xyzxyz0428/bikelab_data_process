@@ -1,8 +1,7 @@
-# Private local snapshot retained for recovery; never publish.
+# Local archive; excluded from Git.
 archive/*
-!archive/README.md
 
-# Raw dataset files are inventoried but not committed by default.
+# Recorded inputs are inventoried but not committed by default.
 data/raw/*
 !data/raw/README.md
 
@@ -11,7 +10,7 @@ results/**/*.db3
 results/**/*.mcap
 results/**/*.bag
 
-# New local runs are reproducible and should be reviewed before publication.
+# New local runs remain untracked until reviewed.
 results/local_runs/*
 !results/local_runs/README.md
 
@@ -31,4 +30,4 @@ scripts/ros2_ws/log/
 *.bak.*
 launch_params_*
 .DS_Store
-
+.~lock.*#

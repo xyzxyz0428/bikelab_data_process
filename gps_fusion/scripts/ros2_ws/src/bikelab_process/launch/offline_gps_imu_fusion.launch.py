@@ -70,8 +70,7 @@ def generate_launch_description():
             "frame_id": "base_link",
             "angle_unit": "rad",
             "orientation_mode": "heading_north_to_enu",
-            # Provisional best candidate; expose it because residual heading
-            # error in the existing check is still too large for calibration.
+            # The default heading offset is specific to this test segment.
             "mount_yaw_offset_rad": mount_yaw_offset,
             "axis_conversion": "frd_to_flu",
             "yaw_rate_source": yaw_rate_source,
@@ -151,8 +150,7 @@ def generate_launch_description():
         remappings=[
             ("imu", "/imu/data_clean"),
             ("gps/fix", fusion_fix_topic),
-            # For a map-frame global EKF, navsat_transform must use the global
-            # filtered odometry (the robot_localization dual-EKF pattern).
+            # Use the global EKF output for the map-frame transform.
             ("odometry/filtered", "/odometry/filtered_global"),
             ("odometry/gps", "/odometry/gps"),
             ("gps/filtered", "/gps/filtered"),

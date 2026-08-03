@@ -161,7 +161,9 @@ def write_svg(out_path, series, width=1200, height=900, xlim=None, ylim=None, ti
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Pure Python SVG plot for exported trajectory CSV files.")
+    parser = argparse.ArgumentParser(
+        description="Plot exported trajectory CSV files as SVG."
+    )
     parser.add_argument("--dir", required=True, help="Directory containing exported CSV files")
     parser.add_argument("--out", default="trajectory_xy.svg", help="Output SVG filename")
     parser.add_argument("--max_points", type=int, default=5000)
@@ -204,7 +206,7 @@ def main():
 
     title = "Trajectory comparison"
     if args.align_start:
-        title += " (start-aligned / relative)"
+        title += " (start-aligned)"
     else:
         title += " (absolute coordinates)"
 

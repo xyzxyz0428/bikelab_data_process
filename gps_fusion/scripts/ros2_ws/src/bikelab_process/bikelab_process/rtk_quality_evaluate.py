@@ -1,9 +1,8 @@
 #!/usr/bin/env python3
-"""
-Evaluate RTK quality and stratify four-way fusion consistency metrics.
+"""Evaluate RTK status and four-way consistency by quality stratum.
 
-The RTK solution is a high-quality pseudo-reference, not independent ground
-truth: the same receiver's ``/fix`` observations are inputs to the filters.
+RTK status and ``/fix`` come from the same receiver, so this is not an
+independent ground-truth evaluation.
 """
 
 import argparse
@@ -451,7 +450,7 @@ def hacc_by_state(timeline, state=None):
 
 
 def count_quality(timeline, h_acc_limit_m, stable_duration_s):
-    """Count epochs in the four published quality strata."""
+    """Count epochs in the four quality strata."""
     return {
         stratum: sum(
             quality_passes(
@@ -678,12 +677,11 @@ def build_result(args):
     return {
         'schema_version': '1.0',
         'reference_interpretation': {
-            'role': 'RTK-fixed high-quality pseudo-reference',
+            'role': 'Same-receiver RTK-fixed pseudo-reference',
             'independent_ground_truth': False,
             'reason': (
-                'The evaluated filters consume /fix from the same GNSS '
-                'receiver. This is an internal consistency evaluation, and '
-                'single-antenna motion course is not body-yaw ground truth.'
+                '/fix and RTK status come from the same receiver; GNSS motion '
+                'course is not body-yaw ground truth.'
             ),
         },
         'inputs': {
@@ -784,7 +782,7 @@ def build_result(args):
 
 
 def write_timeline_csv(path, timeline):
-    """Write the public quality timeline as a reproducible CSV."""
+    """Write the quality timeline as CSV."""
     fields = [
         't_s', 'itow_ms', 'carrier_status_code', 'carrier_status',
         'h_acc_m', 'hp_horizontal_valid', 'fixed_residence_s',
@@ -799,10 +797,10 @@ def write_timeline_csv(path, timeline):
 
 
 def print_summary(result):
-    """Print the main RTK and stratification findings."""
+    """Print the RTK stratification summary."""
     quality = result['rtk_quality']
     counts = quality['state_counts']
-    print('=== RTK Quality-Stratified Four-Way Evaluation ===')
+    print('=== RTK-Stratified Test-Segment Evaluation ===')
     print(
         'PVT carrier states: '
         + ', '.join(f'{name}={count}' for name, count in counts.items())
@@ -833,7 +831,7 @@ def print_summary(result):
 
 
 def output_paths_are_new(json_path, csv_path):
-    """Reject every requested output path before doing expensive work."""
+    """Reject existing output paths before reading the bags."""
     paths = [json_path] + ([csv_path] if csv_path else [])
     duplicates = len({path.resolve() for path in paths}) != len(paths)
     if duplicates:
@@ -887,8 +885,7 @@ def main():
     try:
         output_paths_are_new(json_path, csv_path)
         result = build_result(args)
-        # Recheck immediately before writing to avoid ordinary accidental
-        # overwrites if a long bag read was running in another terminal.
+        # Recheck after bag reads to avoid overwrite races.
         output_paths_are_new(json_path, csv_path)
     except RuntimeError as error:
         raise SystemExit(f'[ERROR] {error}') from None
