@@ -11,6 +11,12 @@ from sensor_msgs.msg import Imu
 from ublox_ubx_msgs.msg import UBXNavVelNED
 
 
+def heading_deg_to_enu_yaw(heading_deg):
+    """Convert clockwise-from-North degrees to wrapped ROS ENU yaw."""
+    yaw = math.pi / 2.0 - math.radians(float(heading_deg))
+    return math.atan2(math.sin(yaw), math.cos(yaw))
+
+
 class GnssCourseToImu(Node):
     """Convert valid NAV-VELNED course measurements to ROS ENU yaw."""
 
@@ -99,11 +105,9 @@ class GnssCourseToImu(Node):
 
         # UBX heading is degrees clockwise from North. ROS ENU yaw is radians
         # counter-clockwise from East, hence yaw = pi/2 - heading.
-        heading_rad = math.radians(
+        yaw = heading_deg_to_enu_yaw(
             float(msg.heading) * self.HEADING_SCALE_DEG
         )
-        yaw = math.pi / 2.0 - heading_rad
-        yaw = math.atan2(math.sin(yaw), math.cos(yaw))
 
         out = Imu()
         # Retain the acquisition timestamp from NAV-VELNED while expressing

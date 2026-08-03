@@ -225,6 +225,7 @@ def generate_launch_description():
         cmd=[
             'ros2', 'bag', 'record', '--use-sim-time', '-o', output_bag,
             '/clock', '/fix', '/fix/fusion', '/ubx_nav_vel_ned',
+            '/ubx_nav_pvt', '/ubx_nav_hp_pos_llh',
             '/gnss/course_imu', '/gnss/vel_twist',
             '/imu/raw_gyro_rate', '/imu/ahrs_heading_rate',
             '/odometry/gps_common',
@@ -249,6 +250,7 @@ def generate_launch_description():
             '--start-offset', start_offset,
             '--disable-keyboard-controls',
             '--topics', '/fix', '/ubx_nav_vel_ned',
+            '/ubx_nav_pvt', '/ubx_nav_hp_pos_llh',
         ],
         output='screen',
     )

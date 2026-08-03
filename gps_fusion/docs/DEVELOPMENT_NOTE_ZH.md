@@ -1,14 +1,16 @@
 # BikeLab GNSS/IMU 融合开发说明
 
-更新日期：2026-07-24
+更新日期：2026-08-03
 
 本文档解释当前离线 GNSS/IMU 数据处理系统到底做了什么、使用了哪些
 原始数据、各节点和配置为什么存在、四组实验实际比较了什么，以及现有
 结果能够和不能够支持哪些结论。
 
-本文档描述的是当前源码快照。历史结果包的生成代码没有保存精确 Git
-commit，因此“当前源码能够重新运行”与“能够逐字节重建历史结果包”是两件
-不同的事。
+本文档描述的是当前源码快照。`gps_fusion` 已在父仓库中建立第一个
+可审计基线 commit `fa3237c`。这个 commit 固定了整理后的初始仓库状态，
+但不能反向证明历史 result bag 是由哪个可变 working tree 生成的。因此
+“当前源码能够重新运行”与“能够逐字节重建历史结果包”仍是两件
+不同的事。最终论文实验需要在完成所有工具后用新的 clean commit 重跑。
 
 ## 1. 一句话概括
 
@@ -91,14 +93,31 @@ data/raw/gnss/rosbag2_2026_05_26-17_05_37/
 |---|---|---:|---:|---|
 | `/fix` | `sensor_msgs/msg/NavSatFix` | 8,796 | 5.704 Hz | WGS84 位置 |
 | `/ubx_nav_vel_ned` | `ublox_ubx_msgs/msg/UBXNavVelNED` | 8,702 | 5.644 Hz | course、地速和速度精度 |
+| `/ubx_nav_pvt` | `ublox_ubx_msgs/msg/UBXNavPVT` | 9,074 | 约 5.9 Hz | fixed/float 质量分层，不融合 |
+| `/ubx_nav_hp_pos_llh` | `ublox_ubx_msgs/msg/UBXNavHPPosLLH` | 8,796 | 约 5.7 Hz | `hAcc` 质量分层，不融合 |
 
-原 bag 还包含 RAWX、SFRBX、RTCM/NTRIP、接收机状态和日志等 topic，但当前
-融合 launch 只回放 `/fix` 与 `/ubx_nav_vel_ned`。其他 topic 没有直接进入
-当前 EKF：
+当前 production 和四路 launch 回放并记录上表四个 GNSS topic。其中只有
+`/fix` 与 `/ubx_nav_vel_ned` 进入位置、course 和速度处理；PVT 与
+HPPOSLLH 仅为后续质量审计保留，不会更改 EKF 状态。历史结果 bag 生成时
+尚未显式保留这两个质量 topic；新的正式 run 才会完整记录。
+
+原 bag 还包含 RAWX、SFRBX、RTCM/NTRIP、其他接收机状态和日志等 topic。
+这些 topic 没有直接进入当前 EKF：
 
 - RTCM/NTRIP 可能已经影响接收机内部 GNSS 解，但融合节点不再次读取它们；
 - RAWX/SFRBX 可用于未来 PPK，但当前没有使用；
 - `/rosout` 和参数事件不属于传感器输入。
+
+RTK 分层评估器使用：
+
+```text
+/ubx_nav_pvt.carr_soln.status       -> no carrier / float / fixed
+/ubx_nav_hp_pos_llh.h_acc × 1e-4  -> horizontal accuracy estimate [m]
+PVT/HPPOSLLH iTOW                  -> 同一 GNSS epoch 精确配对
+```
+
+`hAcc` 是接收机估计不确定度，不是实测误差。这个 bag 的
+`/ubx_nav_rel_pos_ned` 数量为 0，因此没有双天线 GNSS baseline heading。
 
 ### 3.2 `/fix` 使用什么
 
@@ -611,10 +630,22 @@ two_d_mode: true
 queue_size: 100
 ```
 
-`two_d_mode` 会约束 z、roll 和 pitch，使问题成为平面状态估计。配置中没有
-显式写出 `process_noise_covariance` 和 `initial_estimate_covariance`，因此
-使用所安装 `robot_localization` 版本的默认值。这是论文复现前需要固定和
-记录的参数风险。
+`two_d_mode` 会约束 z、roll 和 pitch，使问题成为平面状态估计。
+当前两个 YAML 已经对 production local/global、reference local/global 以及
+G2/G3/G4 共 7 个 EKF 显式写出完整 15×15 矩阵：
+
+```text
+process_noise_covariance diagonal =
+[0.05, 0.05, 0.06, 0.03, 0.03, 0.06,
+ 0.025, 0.025, 0.04, 0.01, 0.01, 0.02, 0.01, 0.01, 0.015]
+
+initial_estimate_covariance = 1e-9 × I(15)
+```
+
+这些数值是从已安装的 `robot_localization` 3.5.4 配置及同版本上游源码
+核对的默认值。将其复制进实验 YAML 的目的不是宣称它们已经针对自行车
+优化，而是防止更换机器或安装包版本后隐式默认值改变。其他参数的敏感性与
+NIS/NEES 仍未完成。
 
 ## 10. 单路生产双 EKF 流程
 
@@ -738,28 +769,26 @@ world_frame = map
 - 两者使用相同 course、yaw-rate 和速度信息，使局部运动方向与全局地图方向
   保持一致。
 
-## 11. 当前 yaw-rate 默认值存在一个尚未统一的问题
+## 11. 当前 production 默认使用 raw `gyro_z`
 
-四路正式结果的当前工程建议是 Group 3，也就是 raw `gyro_z`，因为数据链更
-直接，而且与 `headingspeed` 的结果几乎相同。
-
-但当前单路生产 launch 的实际默认值仍然是：
+单路 production launch 已将默认值统一为：
 
 ```text
-yaw_rate_source = ahrs_headingspeed
+yaw_rate_source = raw_gyro_z
 ```
 
-因此：
+选择 raw gyro 的理由是它更接近惯性传感器原始测量链，而历史四路实验中
+G3 与 G4 结果几乎相同。这不等于已经证明 raw gyro 的绝对精度更高；
+raw `gyro_z` 与 AHRS `headingspeed` 来自同一设备链，两者都不是对方的独立真值。
 
-- 直接启动 `offline_gps_imu_fusion.launch.py` 会运行 Group 4 式 rate；
-- 若要按当前实验建议使用 raw gyro，必须显式传入：
+若需要显式复现 Group 4 式 rate，仍可传入：
 
 ```text
-yaw_rate_source:=raw_gyro_z
+yaw_rate_source:=ahrs_headingspeed
 ```
 
-在论文正式 run 之前必须统一这个选择、提交 Git commit 并记录有效 launch
-参数。本文档不把“实验建议”误写为“当前代码默认”。
+正式 run 的 provenance 会保存完整命令和有效 YAML，因此实际选择不再只
+依赖文档或安装包默认值。
 
 ## 12. 四路消融实验的公共参考链
 
@@ -917,7 +946,8 @@ playback_rate = 1.0
 start_offset = 0.0 s
 ROS_DOMAIN_ID = 73
 /clock = 100 Hz
-只回放 /fix、/ubx_nav_vel_ned
+回放 /fix、/ubx_nav_vel_ned、/ubx_nav_pvt、/ubx_nav_hp_pos_llh
+PVT/HPPOSLLH 只记录用于质量分层，不融合
 player 延迟启动 3 s
 ```
 
@@ -929,6 +959,7 @@ start_offset = 300.0 s
 ROS_DOMAIN_ID = 75
 ROS_LOCALHOST_ONLY = 1
 /clock = 100 Hz
+回放并记录 /ubx_nav_pvt、/ubx_nav_hp_pos_llh，不融合
 ```
 
 为什么正式结果必须用 1×：
@@ -941,6 +972,11 @@ ROS_LOCALHOST_ONLY = 1
 
 - launch 启动前验证输入路径；
 - 输出目录已存在时拒绝运行，避免覆盖结果；
+- 四路 wrapper 仅检查父仓库中 `gps_fusion` 这一 scope 是否 clean，不会把其他
+  目录的 dirty 修改带入实验 commit；
+- 正式 run 默认拒绝 dirty `gps_fusion`；`ALLOW_DIRTY_GPS_FUSION=1` 只能用于
+  非论文开发 run；
+- 运行前后自动保存 provenance JSON 与完整 stdout/stderr 日志；
 - recorder 和各关键节点退出时终止整个流程；
 - 先启动节点和 recorder，3 秒后才播放 bag；
 - 使用新的 `results/local_runs/...` 路径保存每次运行。
@@ -954,6 +990,10 @@ ROS_LOCALHOST_ONLY = 1
 通用评估器：
 
 [fusion_result_evaluate.py](../scripts/ros2_ws/src/bikelab_process/bikelab_process/fusion_result_evaluate.py)
+
+RTK 质量分层评估器：
+
+[rtk_quality_evaluate.py](../scripts/ros2_ws/src/bikelab_process/bikelab_process/rtk_quality_evaluate.py)
 
 ### 16.1 Topic 输出率
 
@@ -1049,7 +1089,49 @@ ok = validation_errors 为空
 只会形成 warning，不会自动令 `ok=false`。`ok=true` 绝不等于“融合精度已经
 证明”。
 
+### 16.9 RTK 质量分层
+
+RTK evaluator 用 PVT 的 carrier solution 状态和 HPPOSLLH 的 `hAcc`，对同一套
+位置/course 内部一致性指标重新分层：
+
+| 分层 | 默认选择规则 |
+|---|---|
+| `all` | 所有时间匹配样本 |
+| `fixed` | carrier solution 为 RTK fixed |
+| `fixed_hacc` | fixed 且 `hAcc <= 0.1 m` |
+| `stable_fixed` | 满足 `fixed_hacc`，且已经连续 fixed 至少 5 s |
+
+相邻 PVT 间隔大于 1 s 时切断状态区间。所有门限都可以通过命令行
+修改，并写入每个 JSON，避免只在文档中暗示。`stable_fixed` 的 course 窗口
+要求窗口内所有 epoch 都满足质量条件，位置指标则要求中心 epoch 满足。
+
+必须使用下面的表述：
+
+> RTK fixed 是高质量 same-receiver pseudo-reference，不是 independent
+> ground truth。
+
+原因是同一 GNSS 接收机的 `/fix` 已经参与融合，PVT/HPPOSLLH 只是对
+同一接收机解的质量标记。`hAcc` 也是接收机估计量，不是外部测得的误差。
+
+### 16.10 论文图与可追溯表格
+
+`publication_figures.py` 直接用 pycairo 生成 SVG 和 PNG，不依赖当前机器上与
+NumPy 2.2.6 ABI 不兼容的 apt matplotlib。工具会生成：
+
+- 四路全轨迹和自动/手工局部放大图；
+- G1–G4 translation-only 位置差 CDF 和箱线图，其时间匹配与每组平移
+  对齐严格复用 evaluator 定义；
+- G2–G4 yaw-course 误差时序、CDF 和箱线图；
+- raw gyro 与 AHRS rate 时序、散点和差值图；
+- RTK fixed/float 与 `hAcc` 时序图；
+- 每张图的 CSV 数据、caption、summary 和 generation manifest。
+
+工具拒绝已存在的输出目录，只读取 bag 和 JSON，不修改原始数据或已有结果。
+
 ## 17. 已有结果
+
+本节数值都来自已存的历史结果，不是从当前最终 experiment commit 重跑得到的
+新论文结果。清理后拓扑目前只有 91.9 秒 smoke test；完整 1× 新 run 仍待执行。
 
 ### 17.1 GNSS course 转换完整性
 
@@ -1117,7 +1199,7 @@ EKF 输入，位置差不能称作 absolute accuracy。
 
 [historical single-fusion evaluation](../results/single_fusion/historical_course_gated_10x/evaluation.json)
 
-### 17.4 正式四路结果
+### 17.4 历史正式四路结果
 
 正式历史 run：
 
@@ -1225,24 +1307,27 @@ validation_errors = []
 ```
 
 这证明结果包结构和有效输出通过当前检查，但历史 bag 的生成源码依赖指向
-可变 working tree 的 symlink，且没有保存精确 commit。
+可变 working tree 的 symlink，且没有保存精确 commit。当前仓库的初始基线
+`fa3237c` 只保证整理后文件可以从 Git 找回，不是历史 bag 的生成 commit。
 
 必须区分：
 
 1. 归档 result bag → evaluation v3：现在可以用存档 evaluator 重算；
 2. 原始输入 → 相同 result bag：缺少精确生成 commit，不能逐字节重建。
 
-因此论文前仍必须从固定 commit 重新跑一次完整 1× 正式实验。
+因此论文前仍必须从包含当前完整工具的最终 clean commit 重新跑一次
+完整 1× 正式实验，并保存自动 provenance。
 
 ## 20. 当前已知技术风险
 
-1. **生产默认和实验建议未统一**  
-   单路 launch 默认 `ahrs_headingspeed`，四路结果工程上倾向
-   `raw_gyro_z`。正式 run 必须显式选择。
+1. **新的完整正式 run 尚未完成**
+   production 默认、EKF 矩阵、provenance、RTK 分层和作图工具已准备，但
+   清理后代码只跑过 91.9 秒 smoke test。历史完整结果不能代替新 run。
 
 2. **没有独立 ground truth**  
    `/fix`、course 和 speed 都来自同一个 GNSS 接收机，reference pipeline
-   也不是独立真值。
+   也不是独立真值。PVT/HPPOSLLH 给出的 RTK fixed 和 `hAcc` 只能构成
+   same-receiver pseudo-reference。
 
 3. **course 不等于所有时刻的车体 yaw**  
    低速、倒车、急转、侧滑和横向推动时可能失效。
@@ -1260,19 +1345,21 @@ validation_errors = []
    当前结论只适用于二维平面任务。
 
 8. **协方差和 gate 尚未做系统敏感性分析**  
-   2 m/s、30°、0.03 rad²、0.5 秒等属于工程选择，不是已优化的统计参数。
+   EKF Q/P0 虽已显式固定为 3.5.4 数值，但并未针对本数据优化。2 m/s、
+   30°、0.03 rad²、0.5 秒等也属于工程选择。
 
-9. **EKF process noise 使用默认值**  
-   未在 YAML 中显式固定，会影响跨版本复现。
-
-10. **G1 不是端到端纯 GPS**  
+9. **G1 不是端到端纯 GPS**
     公共 map 变换仍依赖 reference course。
 
-11. **只有一条正式 run**  
+10. **只有一条历史完整 run**
     没有跨路线、跨日期、跨速度和跨磁环境验证。
 
-12. **原始数据含完整 WGS84 路线和校正数据相关 topic**  
+11. **原始数据含完整 WGS84 路线和校正数据相关 topic**
     公开前需要隐私、许可和 NTRIP/RTCM 再分发审查。
+
+12. **引用与 data license 仍需要 owner 决策**
+    代码已有 MIT `LICENSE`，`CITATION.cff` 也已建立，但作者/ORCID/DOI 仍是
+    placeholder。`DATA_LICENSE.md` 明确表示当前不授权公开再分发数据。
 
 ## 21. 推荐复现步骤
 
@@ -1303,7 +1390,7 @@ ros2 run bikelab_process fusion_preflight \
 
 ### 21.4 运行单路生产流程
 
-按当前四路实验建议显式选择 raw gyro：
+当前 production 默认已经是 raw gyro。正式命令仍可显式写出，便于人工审计：
 
 ```bash
 ros2 launch bikelab_process offline_gps_imu_fusion.launch.py \
@@ -1314,7 +1401,7 @@ ros2 launch bikelab_process offline_gps_imu_fusion.launch.py \
   playback_rate:=1.0
 ```
 
-若要复现当前 launch 默认行为，使用：
+若要复现 Group 4 式 AHRS rate，使用：
 
 ```text
 yaw_rate_source:=ahrs_headingspeed
@@ -1332,20 +1419,43 @@ ros2 run bikelab_process fusion_result_evaluate \
 
 ### 21.6 运行四路比较
 
+首先确保 `gps_fusion` 的所有实验代码已提交，再使用唯一的新路径：
+
 ```bash
 bash scripts/run_four_way_comparison.sh \
   results/local_runs/four_way_r01
 ```
 
-评估：
+推荐用统一 post-processing wrapper 生成所有评估、图和 manifest：
 
 ```bash
-bash scripts/evaluate_four_way_comparison.sh \
+bash scripts/postprocess_four_way_run.sh \
   results/local_runs/four_way_r01 \
-  results/local_runs/four_way_r01_evaluation.json
+  results/local_runs/four_way_r01_release
 ```
 
-所有输出路径必须不存在；工具会拒绝覆盖已有数据。
+它依次执行：
+
+1. `four_way_compare_evaluate`；
+2. `rtk_quality_evaluate`，输出 JSON 和 epoch CSV；
+3. publication figure 生成；
+4. 对 result bag、provenance/log sidecar 和上述产物生成 artifact manifest 与
+   SHA-256 清单。
+
+输出目录包含：
+
+```text
+four_way_evaluation.json
+rtk_quality.json
+rtk_quality_timeline.csv
+publication/
+artifact_manifest.csv
+CHECKSUMS.sha256
+```
+
+所有输出路径必须不存在；工具会拒绝覆盖已有数据。若只需单独
+调试某一阶段，仍可直接运行 `evaluate_four_way_comparison.sh`、
+`rtk_quality_evaluate` 或 `generate_publication_figures.sh`。
 
 ## 22. 论文发表前建议增加的评估
 
@@ -1423,25 +1533,41 @@ raw gyro 和 AHRS headingspeed 来自同一设备链，不能互相充当 ground
 
 ## 23. 每次正式 run 应保存什么
 
-建议为每次正式 run 保存：
+四路 wrapper 现在会在回放前后调用 `collect_run_provenance.py`，自动生成：
 
 ```text
-Git commit
-工作区是否 clean
-ROS 2 / robot_localization 版本
-Ubuntu 和 Python 版本
-完整 launch 命令
-有效 YAML
-所有非默认 launch 参数
-输入文件 SHA256
-输出 bag SHA256
-evaluation JSON
-stdout/stderr 日志
-开始/结束时间
-主机和 CPU 信息
+<result>.provenance.start.json
+<result>.provenance.json
+<result>.run.log
 ```
 
-当前归档缺失精确生成 commit，是以后必须避免的问题。
+记录内容包括：
+
+- Git commit、branch、origin、`gps_fusion` scoped status 与 capture 期间是否稳定；
+- 完整 launch 命令和有效 YAML 全文/哈希；
+- Ubuntu/Python/ROS/RMW 信息和关键 Debian/Python 依赖版本；
+- GNSS bag 与 IMU CSV 的文件级 SHA-256 inventory；
+- 输入/输出 `ros2 bag info`、topic 数量、输出文件哈希和日志哈希；
+- 开始/结束 UTC、launch exit code、完整性错误和最终状态。
+
+工具使用 exclusive create，已存在的 provenance 或日志不会被覆盖。当前归档
+缺失精确生成 commit；自动记录只能保证以后的新 run，不能补造历史来源。
+
+post-processing wrapper 再用 `generate_artifact_manifest.py` 为明确选中的 result、
+sidecar、evaluation、RTK 评估和图生成 CSV manifest 与 checksum 清单。默认排除：
+
+```text
+archive/**
+scripts/ros2_ws/build/**
+scripts/ros2_ws/install/**
+scripts/ros2_ws/log/**
+__pycache__ 和 *.pyc
+```
+
+约 724 MB 的 `archive/copied_tmp_snapshot` 必须在最终发布审计中再次确认没有
+进入发布包。仓库已有 MIT `LICENSE`、占位 `CITATION.cff` 和暂不授权数据公开
+再分发的 `DATA_LICENSE.md`。作者/ORCID/DOI、数据所有权、参与者授权、路线隐私和
+RTCM/NTRIP 权利必须由 owner 确认，不能从代码或 bag 自动推断。
 
 ## 24. 主要代码索引
 
@@ -1459,15 +1585,26 @@ stdout/stderr 日志
 | 四路 YAML | [offline_four_way_compare.yaml](../scripts/ros2_ws/src/bikelab_process/config/offline_four_way_compare.yaml) |
 | 单路结果评估 | [fusion_result_evaluate.py](../scripts/ros2_ws/src/bikelab_process/bikelab_process/fusion_result_evaluate.py) |
 | 四路结果评估 | [four_way_compare_evaluate.py](../scripts/ros2_ws/src/bikelab_process/bikelab_process/four_way_compare_evaluate.py) |
+| RTK 质量分层评估 | [rtk_quality_evaluate.py](../scripts/ros2_ws/src/bikelab_process/bikelab_process/rtk_quality_evaluate.py) |
+| 论文图与源表格 | [publication_figures.py](../scripts/ros2_ws/src/bikelab_process/bikelab_process/publication_figures.py) |
+| 四路运行 wrapper | [run_four_way_comparison.sh](../scripts/run_four_way_comparison.sh) |
+| 统一后处理 wrapper | [postprocess_four_way_run.sh](../scripts/postprocess_four_way_run.sh) |
+| Run provenance | [collect_run_provenance.py](../scripts/collect_run_provenance.py) |
+| 发布 manifest/checksum | [generate_artifact_manifest.py](../scripts/generate_artifact_manifest.py) |
 | GNSS course 专题说明 | [GNSS_COURSE_METHOD.md](GNSS_COURSE_METHOD.md) |
-| 正式四路报告 | [four_way_evaluation_v3.json](../results/four_way_comparison/full_run/four_way_evaluation_v3.json) |
+| 精确评估方法 | [EVALUATION_METHOD.md](EVALUATION_METHOD.md) |
+| 历史正式四路报告 | [four_way_evaluation_v3.json](../results/four_way_comparison/full_run/four_way_evaluation_v3.json) |
+| 发布待确认决策 | [RELEASE_DECISIONS_REQUIRED.md](RELEASE_DECISIONS_REQUIRED.md) |
 
 ## 25. 当前最简洁、最严谨的项目结论
 
 > 本项目完成了一个二维离线 GNSS/IMU 融合数据链：GNSS position 提供全局
 > 位置，GNSS course 在运动时提供低频绝对方向，IMU raw gyro 或 AHRS
 > headingspeed 提供约 20 Hz yaw-rate，local/global EKF 生成连续里程计。
-> 单次共同回放表明，加入任一 yaw-rate 源可将结果输出率提高到约 19.8 Hz，
-> raw gyro 与 AHRS headingspeed 在本数据上产生近似输出。所有当前精度数字
-> 均为同源 GNSS 内部一致性诊断，尚不能替代独立位置、车体 yaw 和 yaw-rate
-> ground truth 验证。
+> 历史单次共同回放表明，加入任一 yaw-rate 源可将结果输出率提高到约
+> 19.8 Hz，raw gyro 与 AHRS headingspeed 在本数据上产生近似输出。当前
+> production 默认已统一为 raw gyro，EKF Q/P0 已显式固定，并已实现 Git-scoped
+> provenance、RTK 质量分层、论文图和 release manifest/checksum。新的完整 1×
+> 正式 run 尚未完成。所有当前误差数字都是同源 GNSS 内部一致性诊断；即使限定
+> RTK fixed/`hAcc` 区间，也只能称为 same-receiver pseudo-reference，不能替代
+> 独立位置、车体 yaw 和 yaw-rate ground truth 验证。

@@ -183,6 +183,7 @@ def generate_launch_description():
         cmd=[
             "ros2", "bag", "record", "--use-sim-time", "-o", output_bag,
             "/fix", "/fix/fusion", "/ubx_nav_vel_ned", "/imu/data_clean",
+            "/ubx_nav_pvt", "/ubx_nav_hp_pos_llh",
             "/gnss/course_imu", "/gnss/vel_twist",
             "/odometry/local",
             "/odometry/gps", "/odometry/filtered_global", "/gps/filtered",
@@ -200,6 +201,7 @@ def generate_launch_description():
             "--start-offset", start_offset,
             "--disable-keyboard-controls",
             "--topics", "/fix", "/ubx_nav_vel_ned",
+            "/ubx_nav_pvt", "/ubx_nav_hp_pos_llh",
         ],
         output="screen",
     )
@@ -233,7 +235,7 @@ def generate_launch_description():
         DeclareLaunchArgument("imu_yaw_variance_rad2", default_value="0.7"),
         DeclareLaunchArgument(
             "yaw_rate_source",
-            default_value="ahrs_headingspeed",
+            default_value="raw_gyro_z",
         ),
         DeclareLaunchArgument(
             "fusion_fix_topic",

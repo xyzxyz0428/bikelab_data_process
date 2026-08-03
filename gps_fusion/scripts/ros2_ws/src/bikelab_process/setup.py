@@ -6,7 +6,7 @@ package_name = "bikelab_process"
 
 setup(
     name=package_name,
-    version="0.0.1",
+    version="0.1.0",
     packages=find_packages(exclude=["test"]),
     data_files=[
         ("share/ament_index/resource_index/packages",
@@ -17,8 +17,8 @@ setup(
     ],
     install_requires=["setuptools"],
     zip_safe=True,
-    maintainer="bikelab",
-    maintainer_email="bikelab@example.com",
+    maintainer="bikelab_ws",
+    maintainer_email="zhangxinyu0428@gmail.com",
     description="BikeLab processing nodes for GNSS/IMU fusion preprocessing",
     license="MIT",
     tests_require=["pytest"],
@@ -36,6 +36,8 @@ setup(
             "fusion_result_evaluate = bikelab_process.fusion_result_evaluate:main",
             "four_way_compare_evaluate = "
             "bikelab_process.four_way_compare_evaluate:main",
+            "rtk_quality_evaluate = "
+            "bikelab_process.rtk_quality_evaluate:main",
         ],
     },
 )

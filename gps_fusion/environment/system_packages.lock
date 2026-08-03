@@ -1,0 +1,28 @@
+# Captured on 2026-08-03 for the paper reproduction run.
+ubuntu=22.04
+architecture=x86_64
+kernel=6.8.0-136-generic
+python_runtime=3.10.12
+python3_deb=3.10.6-1~22.04.1
+python3_yaml_deb=5.4.1-1ubuntu1
+python3_numpy_deb=1:1.21.5-1ubuntu22.04.1
+pyyaml_runtime=6.0.2
+numpy_runtime=2.2.6
+numpy_runtime_source=user_site
+pycairo_runtime=1.20.1
+python3-cairo_deb=1.20.1-3build1
+ros_distro=humble
+ros-humble-launch=1.0.13-1jammy.20251108.011145
+ros-humble-launch-ros=0.19.13-1jammy.20251222.193441
+ros-humble-rclpy=3.3.19-1jammy.20251222.192920
+ros-humble-robot-localization=3.5.4-1jammy.20260422.083844
+ros-humble-rosbag2=0.15.15-1jammy.20251228.122637
+ros-humble-ros2bag=0.15.15-1jammy.20251228.121810
+ros-humble-rosbag2-storage-default-plugins=0.15.15-1jammy.20251228.112724
+ros-humble-rmw-fastrtps-cpp=6.2.9-1jammy.20251222.190000
+ros-humble-fastrtps=2.6.11-1jammy.20251222.183752
+ros-humble-tf2-ros=0.25.18-1jammy.20251228.095243
+
+# The user-site NumPy shadows the Ubuntu NumPy package. The publication-figure
+# tool intentionally uses pycairo directly because the installed apt
+# matplotlib binary is incompatible with NumPy 2.2.6 in this environment.

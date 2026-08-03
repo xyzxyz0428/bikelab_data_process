@@ -1,0 +1,5 @@
+repositories:
+  ublox_dgnss:
+    type: git
+    url: https://github.com/aussierobots/ublox_dgnss.git
+    version: f4fdcf77f1427ef92195e064e42232855f016256
