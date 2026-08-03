@@ -34,9 +34,9 @@ POSITION_TIME_TOLERANCE_S = 0.25
 POSITION_ALIGNMENT_INITIAL_SAMPLES = 20
 
 GROUP_LABELS = {
-    'gps_position': 'G1: common GNSS odometry',
+    'gps_position': 'G1: GNSS position baseline',
     'gps_course': 'G2: GNSS position + course',
-    'gps_course_raw_gyro': 'G3: G2 + raw gyro yaw rate',
+    'gps_course_raw_gyro': 'G3: G2 + raw-gyro yaw rate',
     'gps_course_ahrs_rate': 'G4: G2 + AHRS yaw rate',
 }
 GROUP_COLORS = {
@@ -111,6 +111,8 @@ def ticks(lower, upper, target=6):
 
 def tick_text(value, span):
     """Format an axis value based on its displayed span."""
+    if math.isclose(value, 0.0, abs_tol=max(abs(span), 1.0) * 1.0e-12):
+        value = 0.0
     absolute = abs(value)
     if absolute >= 1.0e5 or (absolute and absolute < 1.0e-3):
         return f'{value:.2e}'
@@ -521,22 +523,61 @@ def pair_rates(raw_rows, ahrs_rows, tolerance):
     return pairs
 
 
-def automatic_zoom(trajectories, size_m, tolerance=0.25):
-    """Center a local window where simultaneous group spread is largest."""
+def automatic_zoom(
+    trajectories, size_m, tolerance=0.25,
+    minimum_turn_angle_deg=20.0, turn_half_window_s=2.0,
+):
+    """Select the turn with the largest simultaneous inter-group spread."""
     available = {
         name: points for name, points in trajectories.items() if points
     }
     if not available:
         raise RuntimeError('No trajectories available for automatic zoom')
     base_name = max(available, key=lambda name: len(available[name]))
-    base = downsample(available[base_name], 3000)
+    base_full = available[base_name]
+    base = downsample(base_full, 3000)
+    base_times = [point['t'] for point in base_full]
     time_maps = {
         name: [point['t'] for point in points]
         for name, points in available.items()
     }
     best_score = -1.0
     best_center = None
+    best_time = None
+    best_turn_angle = None
     for point in base:
+        before_position = bisect.bisect_left(
+            base_times, point['t'] - turn_half_window_s
+        )
+        after_position = bisect.bisect_left(
+            base_times, point['t'] + turn_half_window_s
+        )
+        if (
+            before_position >= len(base_full)
+            or after_position >= len(base_full)
+        ):
+            continue
+        before = base_full[before_position]
+        after = base_full[after_position]
+        incoming_distance = math.hypot(
+            point['x'] - before['x'], point['y'] - before['y']
+        )
+        outgoing_distance = math.hypot(
+            after['x'] - point['x'], after['y'] - point['y']
+        )
+        if min(incoming_distance, outgoing_distance) < 2.0:
+            continue
+        incoming_heading = math.atan2(
+            point['y'] - before['y'], point['x'] - before['x']
+        )
+        outgoing_heading = math.atan2(
+            after['y'] - point['y'], after['x'] - point['x']
+        )
+        turn_angle = abs(math.degrees(wrap_pi(
+            outgoing_heading - incoming_heading
+        )))
+        if turn_angle < minimum_turn_angle_deg:
+            continue
         simultaneous = []
         for name, points in available.items():
             index = nearest_index(time_maps[name], point['t'], tolerance)
@@ -555,6 +596,8 @@ def automatic_zoom(trajectories, size_m, tolerance=0.25):
                 statistics.mean(item['x'] for item in simultaneous),
                 statistics.mean(item['y'] for item in simultaneous),
             )
+            best_time = point['t']
+            best_turn_angle = turn_angle
     if best_center is None:
         all_points = [
             point for points in available.values() for point in points
@@ -564,13 +607,32 @@ def automatic_zoom(trajectories, size_m, tolerance=0.25):
             statistics.median(point['y'] for point in all_points),
         )
         best_score = None
+        selection = 'median trajectory position; no qualifying turn found'
+    else:
+        selection = (
+            'largest simultaneous pairwise group separation among turns'
+        )
     half = size_m / 2.0
-    return (
+    limits = (
         best_center[0] - half,
         best_center[0] + half,
         best_center[1] - half,
         best_center[1] + half,
-    ), best_score
+    )
+    details = {
+        'selection': selection,
+        'base_group': base_name,
+        'minimum_turn_angle_deg': minimum_turn_angle_deg,
+        'turn_half_window_s': turn_half_window_s,
+        'selected_timestamp_s': best_time,
+        'selected_elapsed_s': (
+            best_time - base_full[0]['t'] if best_time is not None else None
+        ),
+        'selected_turn_angle_deg': best_turn_angle,
+        'center_east_m': best_center[0],
+        'center_north_m': best_center[1],
+    }
+    return limits, best_score, details
 
 
 def trajectory_figure(context, trajectories, title_value, limits=None):
@@ -588,7 +650,7 @@ def trajectory_figure(context, trajectories, title_value, limits=None):
     xlim, ylim = equal_aspect_limits(xlim, ylim)
     axes = Axes(
         context, xlim, ylim, title_value,
-        'East in common map frame [m]', 'North in common map frame [m]',
+        'East [m]', 'North [m]',
     )
     entries = []
     for name in GROUP_TOPICS:
@@ -616,8 +678,8 @@ def yaw_timeseries_figure(context, errors, time_origin):
         context,
         expanded_limits(xvalues, 0.01),
         expanded_limits(yvalues, 0.05),
-        'Yaw discrepancy relative to fix-derived GNSS course',
-        'Elapsed time [min]', 'Signed yaw discrepancy [deg]',
+        'Yaw–course difference over time',
+        'Elapsed time [min]', 'Yaw − position-derived course [deg]',
     )
     axes.horizontal(0.0)
     entries = []
@@ -656,8 +718,9 @@ def yaw_cdf_figure(context, errors):
     xlim = 0.0, xupper
     axes = Axes(
         context, xlim, (0.0, 1.0),
-        'CDF of absolute yaw discrepancy',
-        'Absolute yaw discrepancy [deg]', 'Empirical cumulative probability',
+        'CDF of absolute yaw–course difference',
+        'Absolute yaw–course difference [deg]',
+        'Cumulative fraction of matched samples',
         xtick_values=xtick_values,
     )
     entries = []
@@ -698,8 +761,8 @@ def yaw_boxplot_figure(context, errors):
     group_ticks = {1: 'G2', 2: 'G3', 3: 'G4'}
     axes = Axes(
         context, (0.45, 3.55), ylim,
-        'Distribution of absolute yaw discrepancy',
-        'Fusion group', 'Absolute yaw discrepancy [deg]',
+        'Absolute yaw–course difference by group',
+        'Group', 'Absolute yaw–course difference [deg]',
         xtick_values=[1, 2, 3],
         xtick_formatter=lambda value: group_ticks[int(value)],
     )
@@ -764,8 +827,8 @@ def position_cdf_figure(context, errors):
         value += xstep
     axes = Axes(
         context, (0.0, xupper), (0.0, 1.0),
-        'CDF of distance to GNSS input after x/y alignment',
-        'Planar distance to GNSS input [m]',
+        'CDF of translation-aligned distance to GNSS position input',
+        'Planar distance to GNSS position input [m]',
         'Cumulative fraction of matched samples',
         xtick_values=xtick_values,
     )
@@ -806,8 +869,8 @@ def position_boxplot_figure(context, errors):
     }
     axes = Axes(
         context, (0.45, 4.55), ylim,
-        'Distance to GNSS input after x/y alignment',
-        'Group', 'Planar distance to GNSS input [m]',
+        'Translation-aligned distance to GNSS position input by group',
+        'Group', 'Planar distance to GNSS position input [m]',
         xtick_values=[1, 2, 3, 4],
         xtick_formatter=lambda value: group_ticks[int(value)],
     )
@@ -890,8 +953,8 @@ def rate_timeseries_figure(context, pairs, time_origin):
     axes = Axes(
         context, expanded_limits(xvalues, 0.01),
         expanded_limits(yvalues, 0.04),
-        'Raw gyro_z and AHRS headingspeed',
-        'Elapsed time [min]', 'ROS FLU yaw rate [rad/s]',
+        'Raw gyroscope and AHRS yaw rates',
+        'Elapsed time [min]', 'Yaw rate [rad s⁻¹]',
     )
     axes.horizontal(0.0)
     raw = [
@@ -905,8 +968,8 @@ def rate_timeseries_figure(context, pairs, time_origin):
     axes.line(downsample(raw, 12000), '#0072B2', 2.3, [], 0.82)
     axes.line(downsample(ahrs, 12000), '#D55E00', 2.0, [9.0, 4.0], 0.82)
     axes.legend([
-        ('Raw gyro_z', '#0072B2', []),
-        ('AHRS headingspeed', '#D55E00', [9.0, 4.0]),
+        ('Raw gyroscope', '#0072B2', []),
+        ('AHRS yaw rate', '#D55E00', [9.0, 4.0]),
     ])
 
 
@@ -920,8 +983,9 @@ def rate_scatter_figure(context, pairs):
     limits = expanded_limits(values, 0.05)
     axes = Axes(
         context, limits, limits,
-        'Paired yaw-rate measurements',
-        'Raw gyro_z [rad/s]', 'AHRS headingspeed [rad/s]',
+        'Raw gyroscope versus AHRS yaw rate',
+        'Raw gyroscope yaw rate [rad s⁻¹]',
+        'AHRS yaw rate [rad s⁻¹]',
     )
     axes.line(
         [(limits[0], limits[0]), (limits[1], limits[1])],
@@ -931,7 +995,7 @@ def rate_scatter_figure(context, pairs):
         [(row['raw_rad_s'], row['ahrs_rad_s']) for row in pairs], 7000
     )
     axes.scatter(selected, '#0072B2', 3.0, 0.35)
-    axes.legend([('Samples', '#0072B2', [])])
+    axes.legend([('1:1 line', '#555555', [8.0, 5.0])])
 
 
 def rate_difference_figure(context, pairs, time_origin):
@@ -945,8 +1009,8 @@ def rate_difference_figure(context, pairs, time_origin):
         context,
         expanded_limits([point[0] for point in points], 0.01),
         expanded_limits([point[1] for point in points], 0.05),
-        'Difference between yaw-rate sources',
-        'Elapsed time [min]', 'Raw gyro_z minus AHRS headingspeed [rad/s]',
+        'Raw gyroscope minus AHRS yaw rate',
+        'Elapsed time [min]', 'Yaw-rate difference [rad s⁻¹]',
     )
     axes.horizontal(0.0)
     axes.line(downsample(points, 12000), '#6A3D9A', 2.3, [], 0.82)
@@ -1080,8 +1144,8 @@ def rtk_figure(context, rows):
     hmax *= 1.15
     axes = Axes(
         context, expanded_limits(xvalues, 0.01), (-0.2, 2.35),
-        'RTK carrier solution and horizontal accuracy estimate',
-        'Elapsed time [min]', 'Carrier solution state',
+        'RTK status and receiver-reported hAcc',
+        'Elapsed time [min]', 'RTK status',
         ytick_values=[0, 1, 2],
         ytick_formatter=lambda value: {
             0: 'None', 1: 'Float', 2: 'Fixed'
@@ -1116,7 +1180,7 @@ def rtk_figure(context, rows):
     _, threshold_surface_y = axes.project(0.0, threshold_y)
     text(
         context, axes.right - 15, threshold_surface_y - 10,
-        'hAcc threshold = 0.10 m', 19, 'right', '#A23B72',
+        'hAcc threshold: 0.10 m', 19, 'right', '#A23B72',
     )
 
     hacc_ticks = ticks(0.0, hmax, 5)
@@ -1145,13 +1209,13 @@ def rtk_figure(context, rows):
         )
     text(
         context, axes.right - 12, axes.top + 29,
-        'Right scale: receiver hAcc [m]', 18, 'right', '#A23B72',
+        'Receiver-reported hAcc [m]', 18, 'right', '#A23B72',
     )
     axes.legend([
-        ('No carrier solution', '#777777', []),
+        ('No carrier-phase solution', '#777777', []),
         ('RTK float', '#E69F00', []),
         ('RTK fixed', '#009E73', []),
-        ('Receiver hAcc estimate', '#CC79A7', []),
+        ('Receiver-reported hAcc', '#CC79A7', []),
         ('hAcc threshold (0.10 m)', '#A23B72', [10.0, 6.0]),
     ], x=axes.left + 35, y=axes.top + 38)
 
@@ -1296,28 +1360,40 @@ def generate(args):
         generated += render(
             figures / 'trajectory_all',
             lambda context: trajectory_figure(
-                context, trajectories, 'Test-segment ENU trajectory comparison'
+                context, trajectories, 'Trajectory comparison'
             ),
         )
-        auto_limits, auto_spread = automatic_zoom(
+        auto_limits, auto_spread, auto_details = automatic_zoom(
             trajectories, args.auto_zoom_size_m
         )
         generated += render(
             figures / 'trajectory_zoom_auto',
             lambda context: trajectory_figure(
                 context, trajectories,
-                'Test-segment ENU trajectory comparison: automatic local view',
+                'Local trajectory comparison (turn A)',
                 auto_limits,
             ),
         )
+        manual_zooms = []
         for index, values in enumerate(args.zoom or [], start=1):
             limits = parse_zoom(values)
+            turn_label = chr(ord('A') + index)
+            manual_zooms.append({
+                'file_index': index,
+                'turn': turn_label,
+                'xmin': limits[0],
+                'xmax': limits[1],
+                'ymin': limits[2],
+                'ymax': limits[3],
+            })
             generated += render(
                 figures / f'trajectory_zoom_manual_{index:02d}',
-                lambda context, limits=limits, index=index: trajectory_figure(
-                    context, trajectories,
-                    f'Test-segment ENU trajectory comparison: local view {index}',
-                    limits,
+                lambda context, limits=limits, turn_label=turn_label: (
+                    trajectory_figure(
+                        context, trajectories,
+                        f'Local trajectory comparison (turn {turn_label})',
+                        limits,
+                    )
                 ),
             )
 
@@ -1613,6 +1689,14 @@ def generate(args):
             summary, 'automatic_zoom', 'all', 'maximum_group_spread',
             auto_spread, 'm', '',
         )
+        add_summary(
+            summary, 'automatic_zoom', 'all', 'selected_elapsed_time',
+            auto_details['selected_elapsed_s'], 's', '',
+        )
+        add_summary(
+            summary, 'automatic_zoom', 'all', 'selected_turn_angle',
+            auto_details['selected_turn_angle_deg'], 'deg', '',
+        )
         for key, value in zip(
             ('xmin', 'xmax', 'ymin', 'ymax'), auto_limits
         ):
@@ -1655,34 +1739,46 @@ def generate(args):
         generated.append(output / 'publication_summary.csv')
 
         captions = [
-            'trajectory_all: Four trajectories for the test segment in the '
-            'common ENU-aligned map frame.',
-            'trajectory_zoom_auto: Local view centered on the largest '
-            'simultaneous inter-group position spread.',
-            'position_discrepancy_cdf: CDF of planar distance between each '
-            'group output and interpolated /fix/fusion after removing the '
-            'median x/y offset from the first 20 matched samples. The fix is '
-            'a shared input, not independent ground truth.',
-            'position_discrepancy_boxplot: Distribution of the same planar '
-            'distance. Boxes show Q1-Q3, center lines and labels show the '
-            'median, and whiskers show P05-P95.',
-            'yaw_course_error_timeseries: Signed yaw discrepancy relative to '
-            'the course derived from /fix/fusion positions.',
-            'yaw_course_error_cdf: Empirical CDF of absolute yaw discrepancy.',
-            'yaw_course_error_boxplot: Absolute yaw discrepancy; whiskers '
-            'show '
-            'P05-P95 and boxes show Q1-Q3.',
-            'yaw_rate_timeseries: ROS FLU yaw rates from raw gyro_z and '
-            'device '
-            'AHRS headingspeed.',
-            'yaw_rate_scatter: Timestamp-paired raw and AHRS yaw rates.',
-            'yaw_rate_difference: Raw gyro_z minus AHRS headingspeed.',
+            'trajectory_all: G1-G4 trajectories in the common map frame.',
+            'trajectory_zoom_auto: Turn A, selected as the qualifying turn '
+            'with the largest simultaneous pairwise group separation.',
+        ]
+        for zoom in manual_zooms:
+            captions.append(
+                f'trajectory_zoom_manual_{zoom["file_index"]:02d}: Turn '
+                f'{zoom["turn"]}; requested ENU bounds: East '
+                f'[{zoom["xmin"]:.3f}, {zoom["xmax"]:.3f}] m, North '
+                f'[{zoom["ymin"]:.3f}, {zoom["ymax"]:.3f}] m.'
+            )
+        captions += [
+            'position_discrepancy_cdf: CDF of planar distance from each '
+            'group output to the interpolated shared GNSS position input '
+            '(/fix/fusion), after removing the median x/y offset from the '
+            'first 20 matches. The GNSS position is an input, not ground '
+            'truth.',
+            'position_discrepancy_boxplot: Distribution of the same '
+            'translation-aligned distance. Boxes show Q1-Q3, center lines '
+            'and labels show the median, and whiskers show P05-P95.',
+            'yaw_course_error_timeseries: Signed wrapped difference between '
+            'odometry yaw and course derived from /fix/fusion positions. The '
+            'course is not independent heading ground truth.',
+            'yaw_course_error_cdf: Empirical CDF of the absolute wrapped '
+            'yaw-course difference.',
+            'yaw_course_error_boxplot: Absolute wrapped yaw-course '
+            'difference by group. Boxes show Q1-Q3, center lines and labels '
+            'show the median, and whiskers show P05-P95.',
+            'yaw_rate_timeseries: ROS-FLU yaw rates from the raw gyroscope '
+            'z-axis and the device AHRS headingspeed field.',
+            'yaw_rate_scatter: Timestamp-matched raw-gyroscope and AHRS yaw '
+            'rates; the dashed line denotes equality.',
+            'yaw_rate_difference: Raw-gyroscope yaw rate minus AHRS yaw rate '
+            'for timestamp-matched samples.',
         ]
         if rtk_rows:
             captions.append(
-                'rtk_status_hacc_timeseries: Carrier solution status and the '
-                'receiver-reported horizontal accuracy estimate; hAcc is not '
-                'an independently measured position error.'
+                'rtk_status_hacc_timeseries: u-blox carrier-solution status '
+                'and receiver-reported hAcc over the full GNSS input bag. '
+                'hAcc is not a measured position error.'
             )
         (output / 'figure_captions.txt').write_text(
             '\n'.join(captions) + '\n', encoding='utf-8'
@@ -1730,6 +1826,8 @@ def generate(args):
                 'ymin': auto_limits[2], 'ymax': auto_limits[3],
             },
             'automatic_zoom_maximum_group_spread_m': auto_spread,
+            'automatic_zoom_selection': auto_details,
+            'manual_zoom_bounds_m': manual_zooms,
             'warnings': warnings,
             'generated_files': sorted(
                 str(path.relative_to(output)) for path in generated
@@ -1765,8 +1863,8 @@ def build_parser():
     parser.add_argument('--time-tolerance', type=float, default=0.25)
     parser.add_argument('--rate-tolerance', type=float, default=0.01)
     parser.add_argument(
-        '--auto-zoom-size-m', type=float, default=80.0,
-        help='width and height of the automatic local view',
+        '--auto-zoom-size-m', type=float, default=20.0,
+        help='nominal width and height of the automatic turn view',
     )
     parser.add_argument(
         '--zoom', action='append', nargs=4, metavar=(
