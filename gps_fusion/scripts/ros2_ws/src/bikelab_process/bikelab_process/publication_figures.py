@@ -34,10 +34,10 @@ POSITION_TIME_TOLERANCE_S = 0.25
 POSITION_ALIGNMENT_INITIAL_SAMPLES = 20
 
 GROUP_LABELS = {
-    'gps_position': 'G1: GPS position',
-    'gps_course': 'G2: GPS + GNSS course',
-    'gps_course_raw_gyro': 'G3: G2 + raw gyro_z',
-    'gps_course_ahrs_rate': 'G4: G2 + AHRS headingspeed',
+    'gps_position': 'G1: common GNSS odometry',
+    'gps_course': 'G2: GNSS position + course',
+    'gps_course_raw_gyro': 'G3: G2 + raw gyro yaw rate',
+    'gps_course_ahrs_rate': 'G4: G2 + AHRS yaw rate',
 }
 GROUP_COLORS = {
     'gps_position': '#333333',
@@ -456,7 +456,7 @@ def course_errors(courses, odometry, tolerance):
 
 
 def translation_only_errors(fix_points, odometry, tolerance):
-    """Apply the evaluator's translation alignment and retain every error."""
+    """Return planar distances after per-group x/y offset removal."""
     matches = match_trajectory(fix_points, odometry, tolerance)
     if not matches:
         return [], None, None
@@ -475,11 +475,11 @@ def translation_only_errors(fix_points, odometry, tolerance):
         aligned_y = odometry_point['y'] - offset_y
         rows.append({
             't': odometry_point['t'],
-            'fix_east_m': fix_point['x'],
-            'fix_north_m': fix_point['y'],
-            'aligned_east_m': aligned_x,
-            'aligned_north_m': aligned_y,
-            'error_m': math.hypot(
+            'gnss_input_east_m': fix_point['x'],
+            'gnss_input_north_m': fix_point['y'],
+            'aligned_output_east_m': aligned_x,
+            'aligned_output_north_m': aligned_y,
+            'distance_m': math.hypot(
                 aligned_x - fix_point['x'],
                 aligned_y - fix_point['y'],
             ),
@@ -749,10 +749,10 @@ def yaw_boxplot_figure(context, errors):
 
 
 def position_cdf_figure(context, errors):
-    """Draw translation-only position-discrepancy empirical CDFs."""
+    """Draw CDFs of planar distance to the shared GNSS input."""
     white_background(context)
     all_values = [
-        row['error_m'] for rows in errors.values() for row in rows
+        row['distance_m'] for rows in errors.values() for row in rows
     ]
     maximum = max(all_values) if all_values else 1.0
     xstep = nice_step(maximum, 6)
@@ -764,14 +764,14 @@ def position_cdf_figure(context, errors):
         value += xstep
     axes = Axes(
         context, (0.0, xupper), (0.0, 1.0),
-        'CDF of translation-only position discrepancy',
-        'Planar position discrepancy [m]',
-        'Empirical cumulative probability',
+        'CDF of distance to GNSS input after x/y alignment',
+        'Planar distance to GNSS input [m]',
+        'Cumulative fraction of matched samples',
         xtick_values=xtick_values,
     )
     entries = []
     for name in GROUP_TOPICS:
-        values = sorted(row['error_m'] for row in errors.get(name, []))
+        values = sorted(row['distance_m'] for row in errors.get(name, []))
         if not values:
             continue
         points = [
@@ -789,11 +789,11 @@ def position_cdf_figure(context, errors):
 
 
 def position_boxplot_figure(context, errors):
-    """Draw translation-only position-discrepancy boxplots."""
+    """Draw distributions of planar distance to the shared GNSS input."""
     white_background(context)
     names = list(GROUP_TOPICS)
     values_by_name = {
-        name: sorted(row['error_m'] for row in errors.get(name, []))
+        name: sorted(row['distance_m'] for row in errors.get(name, []))
         for name in names
     }
     upper_whiskers = [
@@ -806,8 +806,8 @@ def position_boxplot_figure(context, errors):
     }
     axes = Axes(
         context, (0.45, 4.55), ylim,
-        'Translation-only position discrepancy by fusion group',
-        'Fusion group', 'Planar position discrepancy [m]',
+        'Distance to GNSS input after x/y alignment',
+        'Group', 'Planar distance to GNSS input [m]',
         xtick_values=[1, 2, 3, 4],
         xtick_formatter=lambda value: group_ticks[int(value)],
     )
@@ -870,6 +870,11 @@ def position_boxplot_figure(context, errors):
     context.restore()
     text(
         context, axes.left + 12, axes.top + 35,
+        'x/y offset: median of first 20 matched samples',
+        20, 'left', '#555555',
+    )
+    text(
+        context, axes.left + 12, axes.top + 65,
         'Whiskers: P05–P95; box: Q1–Q3', 20, 'left', '#555555',
     )
 
@@ -1405,22 +1410,34 @@ def generate(args):
                     'label': GROUP_LABELS[name],
                     'timestamp_s': f'{row["t"]:.9f}',
                     'elapsed_s': f'{row["t"] - time_origin:.9f}',
-                    'fix_east_m': f'{row["fix_east_m"]:.12g}',
-                    'fix_north_m': f'{row["fix_north_m"]:.12g}',
-                    'aligned_east_m': f'{row["aligned_east_m"]:.12g}',
-                    'aligned_north_m': f'{row["aligned_north_m"]:.12g}',
-                    'position_discrepancy_m': f'{row["error_m"]:.12g}',
-                    'translation_offset_x_m': f'{offset_x:.12g}',
-                    'translation_offset_y_m': f'{offset_y:.12g}',
+                    'interpolated_gnss_east_m': (
+                        f'{row["gnss_input_east_m"]:.12g}'
+                    ),
+                    'interpolated_gnss_north_m': (
+                        f'{row["gnss_input_north_m"]:.12g}'
+                    ),
+                    'aligned_output_east_m': (
+                        f'{row["aligned_output_east_m"]:.12g}'
+                    ),
+                    'aligned_output_north_m': (
+                        f'{row["aligned_output_north_m"]:.12g}'
+                    ),
+                    'planar_distance_to_gnss_input_m': (
+                        f'{row["distance_m"]:.12g}'
+                    ),
+                    'output_minus_gnss_east_offset_m': f'{offset_x:.12g}',
+                    'output_minus_gnss_north_offset_m': f'{offset_y:.12g}',
                 })
         write_csv(
             tables / 'translation_only_position_discrepancy.csv',
             [
                 'group', 'label', 'timestamp_s', 'elapsed_s',
-                'fix_east_m', 'fix_north_m',
-                'aligned_east_m', 'aligned_north_m',
-                'position_discrepancy_m',
-                'translation_offset_x_m', 'translation_offset_y_m',
+                'interpolated_gnss_east_m',
+                'interpolated_gnss_north_m',
+                'aligned_output_east_m', 'aligned_output_north_m',
+                'planar_distance_to_gnss_input_m',
+                'output_minus_gnss_east_offset_m',
+                'output_minus_gnss_north_offset_m',
             ],
             position_table,
         )
@@ -1483,7 +1500,7 @@ def generate(args):
                 stats.get('effective_rate_hz'), 'Hz', stats.get('count', ''),
             )
         for name, rows in position_errors.items():
-            values = [row['error_m'] for row in rows]
+            values = [row['distance_m'] for row in rows]
             offset_x, offset_y = position_offsets[name]
             add_summary(
                 summary, 'position_consistency', name,
@@ -1491,25 +1508,27 @@ def generate(args):
             )
             add_summary(
                 summary, 'position_consistency', name,
-                'translation_offset_x', offset_x, 'm', len(rows),
+                'output_minus_gnss_east_offset', offset_x, 'm', len(rows),
             )
             add_summary(
                 summary, 'position_consistency', name,
-                'translation_offset_y', offset_y, 'm', len(rows),
+                'output_minus_gnss_north_offset', offset_y, 'm', len(rows),
             )
             add_summary(
                 summary, 'position_consistency', name,
-                'median_position_discrepancy', percentile(values, 0.5),
+                'median_planar_distance_to_gnss_input',
+                percentile(values, 0.5),
                 'm', len(rows),
             )
             add_summary(
                 summary, 'position_consistency', name,
-                'p95_position_discrepancy', percentile(values, 0.95),
+                'p95_planar_distance_to_gnss_input',
+                percentile(values, 0.95),
                 'm', len(rows),
             )
             add_summary(
                 summary, 'position_consistency', name,
-                'maximum_position_discrepancy', max(values),
+                'maximum_planar_distance_to_gnss_input', max(values),
                 'm', len(rows),
             )
             expected = (
@@ -1524,9 +1543,9 @@ def generate(args):
                 and abs(expected_median - actual_median) > 1.0e-3
             ):
                 warnings.append(
-                    f'{name}: plotted translation-only median '
+                    f'{name}: plotted median distance to GNSS input '
                     f'({actual_median:.6f} m) differs from evaluation JSON '
-                    f'({expected_median:.6f} m); check position metric inputs'
+                    f'({expected_median:.6f} m); check the input topics'
                 )
         for name, rows in yaw_errors.items():
             absolute = [row['abs_error_deg'] for row in rows]
@@ -1640,11 +1659,13 @@ def generate(args):
             'common ENU-aligned map frame.',
             'trajectory_zoom_auto: Local view centered on the largest '
             'simultaneous inter-group position spread.',
-            'position_discrepancy_cdf: Empirical CDF of planar discrepancy '
-            'relative to interpolated /fix/fusion ENU after translation-only '
-            'alignment from the first 20 matched samples.',
-            'position_discrepancy_boxplot: Translation-only planar '
-            'discrepancy; whiskers show P05-P95 and boxes show Q1-Q3.',
+            'position_discrepancy_cdf: CDF of planar distance between each '
+            'group output and interpolated /fix/fusion after removing the '
+            'median x/y offset from the first 20 matched samples. The fix is '
+            'a shared input, not independent ground truth.',
+            'position_discrepancy_boxplot: Distribution of the same planar '
+            'distance. Boxes show Q1-Q3, center lines and labels show the '
+            'median, and whiskers show P05-P95.',
             'yaw_course_error_timeseries: Signed yaw discrepancy relative to '
             'the course derived from /fix/fusion positions.',
             'yaw_course_error_cdf: Empirical CDF of absolute yaw discrepancy.',
@@ -1691,9 +1712,17 @@ def generate(args):
                     POSITION_ALIGNMENT_INITIAL_SAMPLES
                 ),
                 'alignment': (
-                    'median odometry-minus-fix x/y translation from the '
-                    'initial matched samples'
+                    'subtract the median output-minus-fix east/north offset '
+                    'from the initial matched samples; no rotation or scale'
                 ),
+                'distance_definition': (
+                    'hypot(aligned_output_east - interpolated_fix_east, '
+                    'aligned_output_north - interpolated_fix_north)'
+                ),
+                'reference_role': (
+                    'shared GNSS position input; not independent ground truth'
+                ),
+                'sampling': 'one value per matched output sample',
             },
             'rate_pair_tolerance_s': args.rate_tolerance,
             'automatic_zoom_bounds_m': {
