@@ -1,7 +1,8 @@
 # Dataset Paper Release Checklist
 
-Checked items describe completed repository/tooling work. Items that depend on
-the forthcoming full run or owner/legal confirmation remain unchecked.
+Checked items describe completed repository, fixed-commit experiment, and
+artifact-verification work. Owner/legal decisions and remaining publication
+review stay unchecked.
 
 ## Source and Configuration Readiness
 
@@ -14,26 +15,29 @@ the forthcoming full run or owner/legal confirmation remain unchecked.
       all seven offline EKFs.
 - [x] Set the production default yaw-rate source to `raw_gyro_z`.
 - [x] Keep AHRS absolute heading diagnostic-only.
-- [x] Configure future runs to replay and record `/ubx_nav_pvt` and
+- [x] Configure the paper run to replay and record `/ubx_nav_pvt` and
       `/ubx_nav_hp_pos_llh` without fusing them.
-- [ ] Commit the final experiment source after all tooling/tests are complete.
-- [ ] Record the final experiment commit hash here and in the paper archive.
+- [x] Commit the final experiment source after all tooling/tests are complete.
+- [x] Record final experiment commit
+      `3268094bc1dab400ecfaabb0886cd2960f00637a` in provenance and run notes.
 
 ## Final Experiment and Provenance
 
-- [ ] Rerun the complete four-way comparison at 1x real-time playback from the
+- [x] Rerun the complete four-way comparison at 1x real-time playback from the
       final clean commit.
-- [ ] Confirm that no obsolete `/compare/g01_gps_position` node is present.
-- [ ] Confirm all required result and quality topics and message counts.
-- [ ] Preserve the automatically generated start/final provenance JSON and
+- [x] Confirm that no obsolete `/compare/g01_gps_position` topic is present in
+      the fixed-commit result bag.
+- [x] Confirm all required result and quality topics and message counts.
+- [x] Preserve the automatically generated start/final provenance JSON and
       full run log.
-- [ ] Verify that provenance contains the exact Git commit, scoped clean state,
-      command, dependency versions, effective YAML, input/output hashes, topic
-      counts, duration, timestamps, and exit status.
-- [ ] Generate the standard four-way evaluation JSON with the committed
+- [x] Verify that provenance contains the exact Git commit, scoped clean and
+      stable state, command, dependency versions, effective configuration,
+      input/output hashes, topic counts, timestamps, exit status, and an empty
+      integrity-error list.
+- [x] Generate the standard four-way evaluation JSON with the committed
       evaluator.
-- [ ] Generate RTK-stratified JSON and epoch CSV with the committed evaluator.
-- [ ] Confirm all new output paths were unique and no archived result was
+- [x] Generate RTK-stratified JSON and epoch CSV with the committed evaluator.
+- [x] Confirm the new result path was unique and no historical bag/result was
       overwritten.
 
 ## Evaluation and Publication Artifacts
@@ -51,10 +55,16 @@ the forthcoming full run or owner/legal confirmation remain unchecked.
 - [x] Implement explicit-path, non-overwriting release manifest and SHA-256
       generation with `archive/`, build/install/log trees, and caches excluded
       by default.
-- [ ] Generate and visually inspect all figures from the new full run.
-- [ ] Generate the final versioned release manifest and checksum list after all
-      result artifacts are complete.
-- [ ] Verify every released file against the final checksum list.
+- [x] Generate all planned publication figures and source tables from the
+      fixed-commit run.
+- [x] Complete a human visual review of every publication PNG: no clipping,
+      empty plots, or severe label overlap was found. The automatic local zoom
+      is low-information and is retained as an auxiliary figure only.
+- [x] Generate the fixed-commit run artifact manifest and checksum list after
+      its result/evaluation artifacts are complete.
+- [x] Verify every entry in the run-specific checksum list.
+- [ ] Generate and approve the final public-release inventory after the data
+      scope and legal decisions are resolved.
 
 ## Scientific Claims
 
@@ -69,8 +79,9 @@ the forthcoming full run or owner/legal confirmation remain unchecked.
 - [x] Report speed and course-accuracy gates.
 - [x] Document the current raw-gyro bias, temperature, time-offset, and
       covariance limitations.
-- [ ] Update tables, captions, and paper text with the new full-run values only
-      after the reports are frozen.
+- [x] Update repository tables and run notes with the fixed-commit full-run
+      values.
+- [ ] Update and approve the external paper manuscript with the frozen values.
 
 ## Data and Privacy — Owner Confirmation Required
 

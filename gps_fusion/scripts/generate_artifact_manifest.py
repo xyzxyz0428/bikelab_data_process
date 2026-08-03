@@ -16,10 +16,14 @@ from typing import Any
 
 
 DEFAULT_EXCLUDES = (
+    ".git/**",
+    "**/.git/**",
     "archive/**",
     "scripts/ros2_ws/build/**",
     "scripts/ros2_ws/install/**",
     "scripts/ros2_ws/log/**",
+    ".pytest_cache/**",
+    "**/.pytest_cache/**",
     "**/__pycache__/**",
     "**/*.pyc",
 )

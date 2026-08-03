@@ -7,8 +7,9 @@ The directory was reorganized on 2026-07-24 from a copied system `/tmp`
 snapshot. No raw-data or result-file contents were modified. Unrelated
 temporary files were retained locally under `archive/` and are excluded from
 Git. The first repository snapshot is fixed at Git commit `fa3237c`; the final
-paper experiment must use the later clean commit that contains the completed
-reproducibility tooling and must record that commit automatically.
+paper experiment was subsequently completed from clean fixed commit
+`3268094bc1dab400ecfaabb0886cd2960f00637a`. Its provenance reports a clean and
+stable `gps_fusion` scope, completed status, and no integrity errors.
 
 ## Repository Layout
 
@@ -280,9 +281,9 @@ ros2 run bikelab_process rtk_quality_evaluate \
 The predefined strata are `all`, `fixed`, `fixed_hacc` (fixed and
 `hAcc <= 0.1 m`), and `stable_fixed` (the same quality after at least 5 s of
 continuous fixed state). RTK fixed and `hAcc` are same-receiver quality
-indicators, not independent ground truth. New launch runs replay and record
-`/ubx_nav_pvt` and `/ubx_nav_hp_pos_llh` for auditability; neither topic is
-fused into an EKF.
+indicators, not independent ground truth. The fixed-commit paper run replayed
+and recorded `/ubx_nav_pvt` and `/ubx_nav_hp_pos_llh` for auditability; neither
+topic was fused into an EKF.
 
 Generate non-overwriting paper figures and their source tables:
 
@@ -300,49 +301,49 @@ plots, raw-gyro versus AHRS-rate plots, an RTK status/`hAcc` plot, CSV source
 tables, captions, and a generation manifest. The position plots use the same
 time matching and per-group translation alignment as the evaluator.
 
-## Four-Way Result Summary
+## Fixed-Commit Paper Result
 
-The historical full replay used `start_offset=300 s`, real-time playback, and
-one common GNSS input for all downstream comparison groups.
+The completed paper run is stored under
+[`results/four_way_comparison/paper_20260803_3268094/`](results/four_way_comparison/paper_20260803_3268094/RUN_NOTES.md).
+It used `start_offset=300 s`, 1x playback, fixed source commit
+`3268094bc1dab400ecfaabb0886cd2960f00637a`, and a 1217.634 s common evaluated
+interval.
 
 G1 is not the raw `/fix` topic. It is the common map-frame position produced by
 `/fix -> navsat_transform_node -> /odometry/gps_common`; it has no comparison
 EKF and no observable yaw. Because the upstream common transform uses GNSS
-course and velocity, it must not be described as an end-to-end pure-GPS
-estimator.
+course and velocity, G1 is a common GPS-position input baseline rather than an
+end-to-end pure-GPS estimator.
 
-| Group | Recorded output rate | Median/P95 yaw disagreement with fix-derived course |
-|---|---:|---:|
-| Common GPS-position input baseline (G1) | 3.421 Hz | N/A |
-| GPS + GNSS course | 4.348 Hz | 0.817° / 4.062° |
-| GPS + course + raw `gyro_z` | 19.757 Hz | 0.867° / 4.145° |
-| GPS + course + AHRS `headingspeed` | 19.777 Hz | 0.877° / 4.158° |
+| Group | Messages | Effective rate | Median/P95 yaw discrepancy with fix-derived course |
+|---|---:|---:|---:|
+| G1 common GPS-position input | 3,918 | 3.2169 Hz | N/A |
+| G2 GPS + GNSS course | 5,250 | 4.3099 Hz | 0.8125° / 4.0838° |
+| G3 GPS + course + raw `gyro_z` | 24,135 | 19.8133 Hz | 0.9250° / 4.1227° |
+| G4 GPS + course + AHRS `headingspeed` | 24,136 | 19.8141 Hz | 0.9181° / 4.1168° |
 
-These are internal consistency metrics, not independent positioning ground
-truth. `/fix` participates in the processing, and course comes from the same
-GNSS receiver.
+The original GNSS bag contains 7,402 RTK-fixed PVT epochs out of 9,074
+(81.57%); its longest float interval is 67.61 s. In the common result interval,
+4,161 of 5,760 matched quality epochs are fixed (72.24%), 3,267 are fixed with
+`hAcc <= 0.1 m`, and 3,000 satisfy the additional 5 s stable-fixed rule.
 
-The authoritative archived report is:
-
-```text
-results/four_way_comparison/full_run/four_way_evaluation_v3.json
-```
+These are diagnostic same-receiver consistency results, not independent
+position or body-yaw accuracy. `/fix` participates in the processing, GNSS
+course and RTK status come from the same receiver, and `hAcc` is a receiver
+uncertainty estimate. See the [run notes](results/four_way_comparison/paper_20260803_3268094/RUN_NOTES.md),
+[standard evaluation](results/four_way_comparison/paper_20260803_3268094/analysis/four_way_evaluation.json),
+and [RTK-stratified evaluation](results/four_way_comparison/paper_20260803_3268094/analysis/rtk_quality.json).
 
 ### Historical Artifact Caveat
 
-The archived full-run bag was created before an invalid, isolated
-position-only EKF was removed from the launch file. The current evaluator uses
-`/odometry/gps_common` as the position-only baseline and correctly marks its
-yaw as unobservable. The obsolete node did not publish TF or feed the other
-groups.
-
-The original build used symlinks to a mutable working tree and no exact source
-commit was preserved. Therefore the archived bag is a valid historical result,
-but it is not bit-for-bit reproducible from the current source snapshot. Git
-commit `fa3237c` establishes the first auditable repository baseline; it does
-not retroactively identify the code that generated the historical bag. The
-new full real-time result still has to be generated from the final clean
-experiment commit with the provenance wrapper above.
+`results/four_way_comparison/full_run/` remains a historical result. Its build
+used symlinks to a mutable working tree and did not preserve an exact source
+commit. It also contains an obsolete isolated position-only EKF, which the
+archived evaluator ignores. Commit `fa3237c` established the first auditable
+repository baseline but cannot retroactively identify the historical bag's
+source. The fixed-commit `paper_20260803_3268094` run supersedes that archive
+as the primary reproducible four-way paper result; the historical files remain
+useful for lineage and were not modified.
 
 ## Publication and Privacy
 

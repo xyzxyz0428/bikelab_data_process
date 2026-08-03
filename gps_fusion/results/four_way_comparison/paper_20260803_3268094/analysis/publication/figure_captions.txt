@@ -1,0 +1,11 @@
+trajectory_all: Four-way trajectories in the common ENU-aligned map frame.
+trajectory_zoom_auto: Local view centered on the largest simultaneous inter-group position spread.
+position_discrepancy_cdf: Empirical CDF of planar discrepancy relative to interpolated /fix/fusion ENU after translation-only alignment from the first 20 matched samples.
+position_discrepancy_boxplot: Translation-only planar discrepancy; whiskers show P05-P95 and boxes show Q1-Q3.
+yaw_course_error_timeseries: Signed yaw discrepancy relative to the course derived from /fix/fusion positions.
+yaw_course_error_cdf: Empirical CDF of absolute yaw discrepancy.
+yaw_course_error_boxplot: Absolute yaw discrepancy; whiskers show P05-P95 and boxes show Q1-Q3.
+yaw_rate_timeseries: ROS FLU yaw rates from raw gyro_z and device AHRS headingspeed.
+yaw_rate_scatter: Timestamp-paired raw and AHRS yaw rates.
+yaw_rate_difference: Raw gyro_z minus AHRS headingspeed.
+rtk_status_hacc_timeseries: Carrier solution status and the receiver-reported horizontal accuracy estimate; hAcc is not an independently measured position error.

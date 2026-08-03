@@ -3,6 +3,45 @@
 This directory separates paper-relevant results from the retained local
 temporary-file archive.
 
+## `four_way_comparison/paper_20260803_3268094`
+
+Primary reproducible 1x paper result generated from fixed commit
+`3268094bc1dab400ecfaabb0886cd2960f00637a`. The common evaluated interval is
+1217.634 s. Final provenance reports `status=completed`, exit code 0, a clean
+and capture-stable `gps_fusion` scope, and `integrity_errors=[]`.
+
+G1 is the common GPS-position input baseline:
+
+```text
+/fix -> navsat_transform_node -> /odometry/gps_common
+```
+
+It is not raw `/fix`, not a position-only EKF, and has no observable yaw. The
+upstream common transform uses GNSS course and velocity, so G1 is also not an
+end-to-end pure-GPS estimator.
+
+| Group | Messages | Effective rate | Median/P95 moving yaw discrepancy |
+|---|---:|---:|---:|
+| G1 common GPS position | 3,918 | 3.2169 Hz | N/A |
+| G2 GPS + course | 5,250 | 4.3099 Hz | 0.8125° / 4.0838° |
+| G3 GPS + course + raw gyro | 24,135 | 19.8133 Hz | 0.9250° / 4.1227° |
+| G4 GPS + course + AHRS rate | 24,136 | 19.8141 Hz | 0.9181° / 4.1168° |
+
+Full-bag PVT quality contains 7,402/9,074 fixed epochs (81.57%) and a 67.61 s
+longest float interval. Within the common result interval, 4,161/5,760 matched
+quality epochs are fixed (72.24%), 3,267 are also `hAcc <= 0.1 m`, and 3,000
+also satisfy the 5 s stable-fixed rule.
+
+The directory contains the result bag, immutable provenance sidecars and log,
+the standard/RTK evaluations, publication figures and source tables, and an
+artifact manifest/checksum list. See [RUN_NOTES.md](four_way_comparison/paper_20260803_3268094/RUN_NOTES.md)
+for the exact interpretation and file index.
+
+All position and yaw values are same-receiver internal consistency diagnostics,
+not independent accuracy. RTK fixed is a high-quality pseudo-reference because
+the same receiver's `/fix` participates in fusion; `hAcc` is receiver-reported
+uncertainty, not measured error.
+
 ## `four_way_comparison/full_run`
 
 Historical full real-time replay, approximately 1240.96 seconds:
@@ -17,16 +56,6 @@ Historical full real-time replay, approximately 1240.96 seconds:
 The bag contains an obsolete, isolated `/compare/g01_gps_position` output.
 Current evaluation does not use it. See the root README for the reproducibility
 caveat.
-
-The current G1 baseline is `/odometry/gps_common`, produced by:
-
-```text
-/fix -> navsat_transform_node -> /odometry/gps_common
-```
-
-It is therefore a common GPS-position input baseline, not raw `/fix`, not a
-position-only EKF, and not an end-to-end pure-GPS estimator. Its yaw is
-unobservable. The upstream common transform uses GNSS course and velocity.
 
 ## `four_way_comparison/final_smoke`
 
@@ -54,10 +83,9 @@ generated it and is retained unchanged for provenance.
 
 ## `local_runs`
 
-Destination for newly reproduced runs. No new full paper run is claimed by
-this document yet. The next full 1x comparison must be generated from the
-final clean experiment commit, not inferred from the historical archive or
-the 91.9-second smoke test.
+Destination for temporary development reproductions. The completed formal run
+was promoted to `four_way_comparison/paper_20260803_3268094`; future reruns
+must continue to use unique paths and clean fixed commits.
 
 `scripts/run_four_way_comparison.sh` requires a unique output and automatically
 writes these sidecars:
@@ -80,11 +108,10 @@ The final provenance JSON records:
 - output hashes and topic counts;
 - timestamps, exit status, run-log hash, and integrity errors.
 
-The current launch files also replay and record `/ubx_nav_pvt` and
-`/ubx_nav_hp_pos_llh` in future outputs. These are audit-only receiver-quality
-topics and are not fused. They preserve fixed/float state and
-receiver-estimated `hAcc` for audit; the current stratified evaluator reads the
-original GNSS bag as its authoritative complete quality source.
+The fixed-commit result records `/ubx_nav_pvt` and `/ubx_nav_hp_pos_llh`.
+These are audit-only receiver-quality topics and are not fused. They preserve
+fixed/float state and receiver-estimated `hAcc`; the stratified evaluator uses
+the original GNSS bag as its authoritative complete quality source.
 
 ## Quality-Stratified Evaluation
 
@@ -104,13 +131,15 @@ HPPOSLLH come from the same receiver, even stable RTK fixed is a high-quality
 pseudo-reference rather than independent ground truth. The dataset has no
 dual-antenna heading observations.
 
-Expected files for the next formal run are:
+The completed fixed-commit result contains:
 
 ```text
-<run>_evaluation.json
-<run>_rtk.json
-<run>_rtk_timeline.csv
-<run>_figures/
+analysis/four_way_evaluation.json
+analysis/rtk_quality.json
+analysis/rtk_quality_timeline.csv
+analysis/publication/
+analysis/artifact_manifest.csv
+analysis/CHECKSUMS.sha256
 ```
 
 The recommended command creates the evaluation, RTK reports, publication
@@ -131,13 +160,13 @@ use the evaluator's matching and per-group translation alignment.
 
 ## Release Inventories
 
-`results/MANIFEST.csv` and the root `CHECKSUMS.sha256` describe retained
-artifacts from the current archive. A paper release should additionally create
-new versioned inventory/checksum files with
-`scripts/generate_artifact_manifest.py` after the full run, evaluations, and
-figures are complete. The selected release must exclude `archive/`, including
-the approximately 724 MB `archive/copied_tmp_snapshot`, plus ROS build/install
-trees, logs, and caches.
+`results/MANIFEST.csv` and the root `CHECKSUMS.sha256` describe older retained
+artifacts. The fixed-commit run has its own generated
+`analysis/artifact_manifest.csv` and `analysis/CHECKSUMS.sha256`; every listed
+entry passed `sha256sum --check` during the documentation update. A later
+public dataset release still needs an owner-approved release inventory and
+must exclude `archive/`, including the approximately 724 MB
+`archive/copied_tmp_snapshot`, plus ROS build/install trees, logs, and caches.
 
 The code license and citation metadata now exist at repository level. Public
 data redistribution is still prohibited by `DATA_LICENSE.md` until ownership,

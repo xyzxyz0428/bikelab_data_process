@@ -194,6 +194,29 @@ class ManifestTests(unittest.TestCase):
                 text=True,
             )
 
+    def test_default_excludes_root_and_nested_pytest_caches(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / "artifact.txt").write_text("immutable\n")
+            (root / ".pytest_cache").mkdir()
+            (root / ".pytest_cache" / "root-cache.txt").write_text("cache\n")
+            nested_cache = root / "package" / ".pytest_cache"
+            nested_cache.mkdir(parents=True)
+            (nested_cache / "nested-cache.txt").write_text("cache\n")
+            self.initialize_repository(root)
+
+            rows = manifest_tool.generate_manifest(
+                root,
+                root / "release" / "manifest.csv",
+                root / "release" / "checksums.sha256",
+                ["."],
+                [],
+            )
+
+            self.assertEqual(
+                [row["relative_path"] for row in rows], ["artifact.txt"]
+            )
+
     def test_existing_checksum_prevents_any_new_output(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)

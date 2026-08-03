@@ -1,0 +1,60 @@
+{
+  "schema_version": 1,
+  "input_result_bag": "/home/bikelab_ws/bikelab_data_process/gps_fusion/results/four_way_comparison/paper_20260803_3268094/result",
+  "input_evaluation_json": "/home/bikelab_ws/bikelab_data_process/gps_fusion/results/four_way_comparison/paper_20260803_3268094/analysis/four_way_evaluation.json",
+  "input_rtk_json": "/home/bikelab_ws/bikelab_data_process/gps_fusion/results/four_way_comparison/paper_20260803_3268094/analysis/rtk_quality.json",
+  "input_rtk_bag": null,
+  "reference_fix_topic": "/fix/fusion",
+  "course_metric": {
+    "half_window_samples": 5,
+    "minimum_speed_m_s": 2.0,
+    "nearest_time_tolerance_s": 0.25,
+    "definition": "wrap(odometry_yaw - fix_derived_course)"
+  },
+  "translation_only_position_metric": {
+    "reference_topic": "/fix/fusion",
+    "reference_frame": "local ENU from first reference fix",
+    "interpolation_time_tolerance_s": 0.25,
+    "alignment_initial_matched_samples": 20,
+    "alignment": "median odometry-minus-fix x/y translation from the initial matched samples"
+  },
+  "rate_pair_tolerance_s": 0.01,
+  "automatic_zoom_bounds_m": {
+    "xmin": -803.5652650543791,
+    "xmax": -723.5652650543791,
+    "ymin": -154.00252574009747,
+    "ymax": -74.00252574009747
+  },
+  "automatic_zoom_maximum_group_spread_m": 5.219510156197874,
+  "warnings": [],
+  "generated_files": [
+    "figure_captions.txt",
+    "figures/position_discrepancy_boxplot.png",
+    "figures/position_discrepancy_boxplot.svg",
+    "figures/position_discrepancy_cdf.png",
+    "figures/position_discrepancy_cdf.svg",
+    "figures/rtk_status_hacc_timeseries.png",
+    "figures/rtk_status_hacc_timeseries.svg",
+    "figures/trajectory_all.png",
+    "figures/trajectory_all.svg",
+    "figures/trajectory_zoom_auto.png",
+    "figures/trajectory_zoom_auto.svg",
+    "figures/yaw_course_error_boxplot.png",
+    "figures/yaw_course_error_boxplot.svg",
+    "figures/yaw_course_error_cdf.png",
+    "figures/yaw_course_error_cdf.svg",
+    "figures/yaw_course_error_timeseries.png",
+    "figures/yaw_course_error_timeseries.svg",
+    "figures/yaw_rate_difference.png",
+    "figures/yaw_rate_difference.svg",
+    "figures/yaw_rate_scatter.png",
+    "figures/yaw_rate_scatter.svg",
+    "figures/yaw_rate_timeseries.png",
+    "figures/yaw_rate_timeseries.svg",
+    "publication_summary.csv",
+    "tables/rtk_timeline.csv",
+    "tables/translation_only_position_discrepancy.csv",
+    "tables/yaw_course_errors.csv",
+    "tables/yaw_rate_pairs.csv"
+  ]
+}

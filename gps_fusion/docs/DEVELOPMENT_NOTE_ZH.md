@@ -10,7 +10,9 @@
 可审计基线 commit `fa3237c`。这个 commit 固定了整理后的初始仓库状态，
 但不能反向证明历史 result bag 是由哪个可变 working tree 生成的。因此
 “当前源码能够重新运行”与“能够逐字节重建历史结果包”仍是两件
-不同的事。最终论文实验需要在完成所有工具后用新的 clean commit 重跑。
+不同的事。后续已从 clean 固定 commit
+`3268094bc1dab400ecfaabb0886cd2960f00637a` 完成 1× 论文四路实验，并保存
+完整 provenance、评估、RTK 分层、论文图和 checksum。
 
 ## 1. 一句话概括
 
@@ -99,7 +101,8 @@ data/raw/gnss/rosbag2_2026_05_26-17_05_37/
 当前 production 和四路 launch 回放并记录上表四个 GNSS topic。其中只有
 `/fix` 与 `/ubx_nav_vel_ned` 进入位置、course 和速度处理；PVT 与
 HPPOSLLH 仅为后续质量审计保留，不会更改 EKF 状态。历史结果 bag 生成时
-尚未显式保留这两个质量 topic；新的正式 run 才会完整记录。
+尚未显式保留这两个质量 topic；当前固定 commit 论文 run 已经完整记录
+PVT 6,212 条和 HPPOSLLH 5,988 条。
 
 原 bag 还包含 RAWX、SFRBX、RTCM/NTRIP、其他接收机状态和日志等 topic。
 这些 topic 没有直接进入当前 EKF：
@@ -1130,8 +1133,9 @@ NumPy 2.2.6 ABI 不兼容的 apt matplotlib。工具会生成：
 
 ## 17. 已有结果
 
-本节数值都来自已存的历史结果，不是从当前最终 experiment commit 重跑得到的
-新论文结果。清理后拓扑目前只有 91.9 秒 smoke test；完整 1× 新 run 仍待执行。
+本节同时保留历史结果系谱和当前固定 commit 论文结果。历史 full run 和
+91.9 秒 smoke test 仍保留且未修改；新的
+`paper_20260803_3268094` 是当前主要可复现四路结果。
 
 ### 17.1 GNSS course 转换完整性
 
@@ -1253,16 +1257,82 @@ mean(raw-AHRS):           -0.0000777 rad/s
 
 [four_way_evaluation_v3.json](../results/four_way_comparison/full_run/four_way_evaluation_v3.json)
 
+### 17.5 固定 commit 论文四路结果
+
+当前主要正式 run：
+
+```text
+目录:          results/four_way_comparison/paper_20260803_3268094
+源码 commit:   3268094bc1dab400ecfaabb0886cd2960f00637a
+playback_rate:  1.0
+start_offset:   300.0 s
+公共评估区间: 1217.634 s
+```
+
+provenance 状态：
+
+```text
+status = completed
+exit_code = 0
+gps_fusion scope_clean = true
+git_stable_during_capture = true
+integrity_errors = []
+```
+
+bag 中没有旧 `/compare/g01_gps_position` topic；G1 直接使用
+`/odometry/gps_common`。
+
+| 组 | 消息数 | 输出率 | moving yaw 中位绝对差 | P95 |
+|---|---:|---:|---:|---:|
+| G1 common GPS position | 3,918 | 3.2169 Hz | N/A | N/A |
+| G2 GPS + course | 5,250 | 4.3099 Hz | 0.8125° | 4.0838° |
+| G3 GPS + course + raw gyro | 24,135 | 19.8133 Hz | 0.9250° | 4.1227° |
+| G4 GPS + course + AHRS rate | 24,136 | 19.8141 Hz | 0.9181° | 4.1168° |
+
+G1 的准确链路是：
+
+```text
+/fix -> navsat_transform_node -> /odometry/gps_common
+```
+
+它不是 raw `/fix`、不是 position-only EKF，yaw 不可观。上游公共 map 变换
+使用 course 和 velocity，所以名称必须是 common GPS-position input baseline，
+不能写成端到端纯 GPS estimator。
+
+RTK 质量统计：
+
+| 范围/分层 | 样本数 |
+|---|---:|
+| 全部 PVT | 9,074 |
+| 全 bag RTK fixed | 7,402（81.57%） |
+| 最长 float 区间 | 67.61 s |
+| 公共区间已匹配 quality epochs | 5,760 |
+| 公共区间 fixed | 4,161（72.24%） |
+| 公共区间 fixed 且 `hAcc <= 0.1 m` | 3,267 |
+| 公共区间 stable high-quality fixed `>= 5 s` | 3,000 |
+
+完整记录和报告：
+
+- [RUN_NOTES.md](../results/four_way_comparison/paper_20260803_3268094/RUN_NOTES.md)；
+- [four_way_evaluation.json](../results/four_way_comparison/paper_20260803_3268094/analysis/four_way_evaluation.json)；
+- [rtk_quality.json](../results/four_way_comparison/paper_20260803_3268094/analysis/rtk_quality.json)；
+- [result.provenance.json](../results/four_way_comparison/paper_20260803_3268094/result.provenance.json)。
+
+standard evaluator 报告 `ok=true`、`validation_errors=[]`，但仍保留启动期
+`No events recorded` diagnostics 和“`/fix/fusion` 不是独立真值” warning。
+`ok=true` 只代表结构检查通过，不代表绝对精度已被证明。
+
 ## 18. 如何解释当前结果
 
 现有数据支持：
 
-1. 在这一条约 1241 秒的共同回放中，加入任一约 20 Hz yaw-rate 源，将结果
-   输出率从约 4.35 Hz 提高到约 19.8 Hz。
+1. 在固定 commit 的 1217.634 秒公共评估区间中，加入任一约 20 Hz
+   yaw-rate 源，将结果输出率从 4.3099 Hz 提高到约 19.81 Hz。
 2. 加入 rate 后，运动区段对同源 GNSS course 的内部 yaw 一致性仍保持在
-   约 0.87° median、4.15° P95。
-3. raw `gyro_z` 和 AHRS `headingspeed` 在当前配对样本上高度相关。
-4. Group 3/4 的典型输出非常接近。
+   约 0.92° median、4.12° P95。
+3. Group 3/4 的输出率和 moving-course 一致性数值非常接近。
+4. 质量分层可量化全 bag 与公共区间的 fixed/float、`hAcc` 以及稳定 fixed
+   覆盖，但其角色仍是 same-receiver pseudo-reference。
 5. 高频 rate 的主要可见作用是增加 course 样本之间的方向连续性，而不是
    降低当前低频 course 内部误差。
 6. 不融合 AHRS absolute heading、只保留诊断，是当前证据下更保守的工程
@@ -1275,7 +1345,7 @@ mean(raw-AHRS):           -0.0000777 rad/s
 3. 不能说 raw gyro 比 AHRS headingspeed 更准确；
 4. 不能说 AHRS headingspeed 准确，因为它和 raw gyro 来自同一设备链；
 5. 不能说 Group 1 是最准确的定位算法；
-6. 不能把 3.42/4.35/19.8 Hz 当作延迟、CPU 性能或精度；
+6. 不能把 3.2169/4.3099/19.81 Hz 当作延迟、CPU 性能或精度；
 7. 不能把 AHRS absolute heading 的大分歧解释为硬件损坏；
 8. 不能从单条路线泛化到其他路线、速度、天气和磁环境。
 
@@ -1315,14 +1385,15 @@ validation_errors = []
 1. 归档 result bag → evaluation v3：现在可以用存档 evaluator 重算；
 2. 原始输入 → 相同 result bag：缺少精确生成 commit，不能逐字节重建。
 
-因此论文前仍必须从包含当前完整工具的最终 clean commit 重新跑一次
-完整 1× 正式实验，并保存自动 provenance。
+这个历史缺口不能补造，但当前论文 run 已用固定 commit `3268094...`
+重新完成。其 provenance 保存了 clean/stable Git 状态、有效配置、环境、命令和
+输入/输出哈希，因此它取代旧 full run 成为主要可追溯论文结果。
 
 ## 20. 当前已知技术风险
 
-1. **新的完整正式 run 尚未完成**
-   production 默认、EKF 矩阵、provenance、RTK 分层和作图工具已准备，但
-   清理后代码只跑过 91.9 秒 smoke test。历史完整结果不能代替新 run。
+1. **只完成一条固定 commit 正式 run**
+   `paper_20260803_3268094` 已经完整运行和验证，但仍没有跨路线、跨日期、
+   跨速度和跨磁环境重复实验或 run-level 置信区间。
 
 2. **没有独立 ground truth**  
    `/fix`、course 和 speed 都来自同一个 GNSS 接收机，reference pipeline
@@ -1351,8 +1422,9 @@ validation_errors = []
 9. **G1 不是端到端纯 GPS**
     公共 map 变换仍依赖 reference course。
 
-10. **只有一条历史完整 run**
-    没有跨路线、跨日期、跨速度和跨磁环境验证。
+10. **历史 full run 与当前论文 run 不能混用**
+    历史 bag 缺失精确生成 commit 且含旧 G1；它只能用于 lineage，正式数值
+    应引用 `paper_20260803_3268094`。
 
 11. **原始数据含完整 WGS84 路线和校正数据相关 topic**
     公开前需要隐私、许可和 NTRIP/RTCM 再分发审查。
@@ -1593,6 +1665,8 @@ RTCM/NTRIP 权利必须由 owner 确认，不能从代码或 bag 自动推断。
 | 发布 manifest/checksum | [generate_artifact_manifest.py](../scripts/generate_artifact_manifest.py) |
 | GNSS course 专题说明 | [GNSS_COURSE_METHOD.md](GNSS_COURSE_METHOD.md) |
 | 精确评估方法 | [EVALUATION_METHOD.md](EVALUATION_METHOD.md) |
+| 固定 commit 论文 run 说明 | [RUN_NOTES.md](../results/four_way_comparison/paper_20260803_3268094/RUN_NOTES.md) |
+| 固定 commit 四路报告 | [four_way_evaluation.json](../results/four_way_comparison/paper_20260803_3268094/analysis/four_way_evaluation.json) |
 | 历史正式四路报告 | [four_way_evaluation_v3.json](../results/four_way_comparison/full_run/four_way_evaluation_v3.json) |
 | 发布待确认决策 | [RELEASE_DECISIONS_REQUIRED.md](RELEASE_DECISIONS_REQUIRED.md) |
 
@@ -1601,10 +1675,10 @@ RTCM/NTRIP 权利必须由 owner 确认，不能从代码或 bag 自动推断。
 > 本项目完成了一个二维离线 GNSS/IMU 融合数据链：GNSS position 提供全局
 > 位置，GNSS course 在运动时提供低频绝对方向，IMU raw gyro 或 AHRS
 > headingspeed 提供约 20 Hz yaw-rate，local/global EKF 生成连续里程计。
-> 历史单次共同回放表明，加入任一 yaw-rate 源可将结果输出率提高到约
-> 19.8 Hz，raw gyro 与 AHRS headingspeed 在本数据上产生近似输出。当前
-> production 默认已统一为 raw gyro，EKF Q/P0 已显式固定，并已实现 Git-scoped
-> provenance、RTK 质量分层、论文图和 release manifest/checksum。新的完整 1×
-> 正式 run 尚未完成。所有当前误差数字都是同源 GNSS 内部一致性诊断；即使限定
+> 固定 commit `3268094...` 的 1× 正式回放已完成：G2 输出 4.3099 Hz，
+> G3/G4 约 19.81 Hz；三组 moving yaw 对 fix-derived course 的中位绝对差为
+> 0.81–0.93°，P95 约 4.08–4.12°。provenance 确认源码 scope clean/stable、
+> 运行 completed 且无 integrity error；RTK 分层、论文图和 artifact checksum 也已
+> 生成和验证。所有当前误差数字都是同源 GNSS 内部一致性诊断；即使限定
 > RTK fixed/`hAcc` 区间，也只能称为 same-receiver pseudo-reference，不能替代
 > 独立位置、车体 yaw 和 yaw-rate ground truth 验证。
