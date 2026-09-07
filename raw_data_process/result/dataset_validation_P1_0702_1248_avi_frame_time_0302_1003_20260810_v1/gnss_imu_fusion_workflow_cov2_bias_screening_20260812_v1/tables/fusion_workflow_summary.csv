@@ -1,0 +1,4 @@
+group,inputs,output_count,effective_rate_hz,yaw_trajectory_course_samples,median_abs_yaw_trajectory_course_difference_deg,p95_abs_yaw_trajectory_course_difference_deg,circular_yaw_minus_trajectory_course_bias_deg,metric_scope
+Group 1,GNSS position only,5495,4.953225436847127,,,,,Full common workflow output
+Group 2,GNSS position + GNSS-derived course over ground,22183,19.999980835386534,4572.0,0.7548226668284915,4.942526796724025,-0.08624697713960557,Full common workflow output
+Group 3,GNSS position + GNSS-derived course over ground + raw gyro z yaw rate,22182,19.999981680664508,4572.0,0.8446796016699069,3.9997858209603887,-0.13440626091751826,Full common workflow output

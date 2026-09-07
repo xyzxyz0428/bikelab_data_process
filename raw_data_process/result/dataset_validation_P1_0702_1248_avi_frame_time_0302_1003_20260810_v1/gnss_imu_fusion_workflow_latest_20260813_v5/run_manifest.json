@@ -1,0 +1,274 @@
+{
+  "schema_version": 1,
+  "generated_utc": "2026-08-13T12:58:28.963338+00:00",
+  "command": [
+    "/home/bikelab_ws/venv_ros_np1/bin/python",
+    "/home/bikelab_ws/bikelab_data_process/data_analysis/scripts/fusion_workflow_example.py",
+    "--bag",
+    "gps_fusion/results/local_runs/p1_full_latest_mounted_bias_raw_1x_20260813_v1",
+    "--evaluation-json",
+    "gps_fusion/results/local_runs/p1_full_latest_mounted_bias_raw_1x_postprocess_20260813_v1/four_way_evaluation.json",
+    "--turn-json",
+    "raw_data_process/result/dataset_validation_P1_0702_1248_avi_frame_time_0302_1003_20260810_v1/ego_motion/tables/representative_turn_90deg_symmetric.json",
+    "--turn-detail-start-offset-s",
+    "5",
+    "--turn-detail-end-offset-s",
+    "15",
+    "--position-zoom-start-offset-s",
+    "9.5",
+    "--position-zoom-end-offset-s",
+    "15",
+    "--position-zoom-margin-m",
+    "0.5",
+    "--hide-candidate-label",
+    "--exclude-group-4",
+    "--common-start-ns",
+    "1782989434048002812",
+    "--common-end-ns",
+    "1782990420820983113",
+    "--session-label",
+    "0702_1248_P1 recording, video 03:02--10:03",
+    "--run-provenance-json",
+    "gps_fusion/results/local_runs/p1_full_latest_mounted_bias_raw_1x_20260813_v1.provenance.json",
+    "--repeatability-evaluation-json",
+    "gps_fusion/results/local_runs/p1_turn90_mounted_imu_tilt_evaluation_20260813_v1/evaluation.json",
+    "--screening-json",
+    "gps_fusion/data/manifests/p1_fusion_improvement_screening_20260813.json",
+    "--out",
+    "raw_data_process/result/dataset_validation_P1_0702_1248_avi_frame_time_0302_1003_20260810_v1/gnss_imu_fusion_workflow_latest_20260813_v5"
+  ],
+  "software_versions": {
+    "python": "3.10.12",
+    "numpy": "1.26.4",
+    "pandas": "2.3.3",
+    "matplotlib": "3.5.1"
+  },
+  "source_files": {
+    "figure_script": {
+      "path": "/home/bikelab_ws/bikelab_data_process/data_analysis/scripts/fusion_workflow_example.py",
+      "sha256": "5b9f31528a85d85576e60f613bacffb83dae2b8c35e13725929eaddb9df9afad"
+    },
+    "paper_style": {
+      "path": "/home/bikelab_ws/bikelab_data_process/data_analysis/scripts/paper_style.py",
+      "sha256": "37eeb3ba74e0ed88f4a76a2e83c109a313a2f08bec71eb2439b4a04154c4c2e6"
+    }
+  },
+  "scope": "Workflow/application example; not independent accuracy validation",
+  "included_groups": [
+    "Group 1",
+    "Group 2",
+    "Group 3"
+  ],
+  "group_4_excluded": true,
+  "common_interval_start_ns": 1782989434048002812,
+  "common_interval_end_ns": 1782990420820983113,
+  "session_label": "0702_1248_P1 recording, video 03:02--10:03",
+  "result_bag": "/home/bikelab_ws/bikelab_data_process/gps_fusion/results/local_runs/p1_full_latest_mounted_bias_raw_1x_20260813_v1",
+  "result_bag_sha256": "f67b5454f5c4a7f4cbae094a852c8d1b9a9ce0a6f4f44a7038413f92adb384f6",
+  "evaluation_json": "/home/bikelab_ws/bikelab_data_process/gps_fusion/results/local_runs/p1_full_latest_mounted_bias_raw_1x_postprocess_20260813_v1/four_way_evaluation.json",
+  "evaluation_json_sha256": "39f54daa0ffcc9d15ea7d74cf83f6de0872a2b1b4760ce96c7868671a6654008",
+  "turn_json": "/home/bikelab_ws/bikelab_data_process/raw_data_process/result/dataset_validation_P1_0702_1248_avi_frame_time_0302_1003_20260810_v1/ego_motion/tables/representative_turn_90deg_symmetric.json",
+  "turn_json_sha256": "80de63127d42b29b5b47a55bb63449873717e142abf37aa71948976d4dfb23ed",
+  "run_provenance_json": "/home/bikelab_ws/bikelab_data_process/gps_fusion/results/local_runs/p1_full_latest_mounted_bias_raw_1x_20260813_v1.provenance.json",
+  "run_provenance_json_sha256": "e26c96d6a25e13e230241287f7c35236eedf91689f26ac37c4aa40ec6c2326a1",
+  "repeatability_evaluation_json": "/home/bikelab_ws/bikelab_data_process/gps_fusion/results/local_runs/p1_turn90_mounted_imu_tilt_evaluation_20260813_v1/evaluation.json",
+  "repeatability_evaluation_json_sha256": "f13d4569b458ed1cdd80cd680befdde3cda36f516243536d1834c49a53317647",
+  "screening_json": "/home/bikelab_ws/bikelab_data_process/gps_fusion/data/manifests/p1_fusion_improvement_screening_20260813.json",
+  "screening_json_sha256": "ee591043950a0a54890494811b408196a863a47c4e485360a26b0e2eba4c9988",
+  "effective_launch_parameters": {
+    "bag": "/mnt/bikelab_data/IB_Lab/bike_interface_data/fullset/30zone/0702_1248_P1/rosbag2_2026_07_02-12_48_47",
+    "imu_file": "/mnt/bikelab_data/IB_Lab/bike_interface_data/fullset/30zone/0702_1248_P1/imu_20260702_123130.csv",
+    "output_bag": "/home/bikelab_ws/bikelab_data_process/gps_fusion/results/local_runs/p1_full_latest_mounted_bias_raw_1x_20260813_v1",
+    "config_file": "/home/bikelab_ws/bikelab_data_process/gps_fusion/scripts/ros2_ws/src/bikelab_process/config/offline_four_way_compare.yaml",
+    "start_offset": "90.0",
+    "playback_rate": "1.0",
+    "ros_domain_id": "191",
+    "smooth_lagged_data": "true",
+    "history_length": "1.0",
+    "predict_to_current_time": "true",
+    "navsat_frequency": "10.0",
+    "navsat_transform_timeout": "0.2",
+    "imu_time_offset_ns": "0",
+    "gyro_covariance_scale": "2.0",
+    "subtract_static_gyro_bias": "true",
+    "minimum_course_speed_mps": "2.0",
+    "maximum_course_accuracy_deg": "30.0",
+    "group3_yaw_rate_source": "raw_gyro_z",
+    "static_start_s": "717.902624256",
+    "static_duration_s": "9.9",
+    "max_merge_dt_ms": "10.0"
+  },
+  "turn_selection_label": null,
+  "turn_selection_label_displayed": false,
+  "turn_start_ns": 1782989876381723924,
+  "turn_end_ns": 1782989897603140332,
+  "turn_duration_s": 21.221416408,
+  "turn_detail_start_ns": 1782989881381723924,
+  "turn_detail_end_ns": 1782989891381723924,
+  "turn_detail_duration_s": 10.0,
+  "turn_detail_selection": "Explicit offsets within the GNSS-selected turn",
+  "turn_detail_start_offset_s": 5.0,
+  "turn_detail_end_offset_s": 15.0,
+  "turn_rate_threshold_rad_s": null,
+  "position_zoom_start_ns": 1782989885881723924,
+  "position_zoom_end_ns": 1782989891381723924,
+  "position_zoom_duration_s": 5.5,
+  "position_zoom_selection": "Explicit offsets within the selected turn",
+  "position_zoom_start_offset_s": 9.5,
+  "position_zoom_end_offset_s": 15.0,
+  "position_zoom_margin_m": 0.5,
+  "position_zoom_course_change_deg": 76.43840000000002,
+  "full_trajectory_samples": {
+    "Group 1": 3119,
+    "Group 2": 19472,
+    "Group 3": 19472,
+    "GNSS-derived course over ground": 4493,
+    "bias-corrected raw gyroscope": 19471
+  },
+  "gnss_route_context": {
+    "path": null,
+    "sha256": null,
+    "sample_count": 0,
+    "source": "/ubx_nav_pvt valid positions"
+  },
+  "output_coverage": {
+    "Group 1": {
+      "sample_count": 3119,
+      "first_ns": 1782989446985105490,
+      "last_ns": 1782990420751680201,
+      "first_offset_from_common_start_s": 12.937102678,
+      "last_offset_from_common_start_s": 986.703677389
+    },
+    "Group 2": {
+      "sample_count": 19472,
+      "first_ns": 1782989447251794778,
+      "last_ns": 1782990420793936682,
+      "first_offset_from_common_start_s": 13.203791966,
+      "last_offset_from_common_start_s": 986.74593387
+    },
+    "Group 3": {
+      "sample_count": 19472,
+      "first_ns": 1782989447251794778,
+      "last_ns": 1782990420793936682,
+      "first_offset_from_common_start_s": 13.203791966,
+      "last_offset_from_common_start_s": 986.74593387
+    }
+  },
+  "route_coverage": {
+    "sample_count": 0,
+    "first_ns": null,
+    "last_ns": null,
+    "first_offset_from_common_start_s": null,
+    "last_offset_from_common_start_s": null
+  },
+  "turn_detail_samples": {
+    "Group 1": 32,
+    "Group 2": 200,
+    "Group 3": 200,
+    "GNSS-derived course over ground": 47
+  },
+  "position_zoom_samples": {
+    "Group 1": 18,
+    "Group 2": 110,
+    "Group 3": 110,
+    "GNSS-derived course over ground": 27
+  },
+  "displayed_turn_yaw_cog_metrics": [
+    {
+      "group": "Group 2",
+      "reference": "GNSS-derived COG from UBX-NAV-VELNED",
+      "sample_count": 195,
+      "median_abs_yaw_cog_difference_deg": 0.9795338847955816,
+      "p95_abs_yaw_cog_difference_deg": 4.108714386005862,
+      "rmse_yaw_cog_difference_deg": 1.7830517260735634,
+      "metric_scope": "Displayed turn interval"
+    },
+    {
+      "group": "Group 3",
+      "reference": "GNSS-derived COG from UBX-NAV-VELNED",
+      "sample_count": 195,
+      "median_abs_yaw_cog_difference_deg": 1.5579752473381123,
+      "p95_abs_yaw_cog_difference_deg": 5.167206498395735,
+      "rmse_yaw_cog_difference_deg": 2.5365567073353223,
+      "metric_scope": "Displayed turn interval"
+    }
+  ],
+  "position_zoom_pairwise_separation": [
+    {
+      "first_group": "Group 1",
+      "second_group": "Group 2",
+      "sample_count": 18,
+      "median_separation_m": 0.27890323829937486,
+      "p95_separation_m": 1.4433567787299804,
+      "maximum_separation_m": 1.9049852700798466
+    },
+    {
+      "first_group": "Group 1",
+      "second_group": "Group 3",
+      "sample_count": 18,
+      "median_separation_m": 0.27710301283367084,
+      "p95_separation_m": 1.4405900201286463,
+      "maximum_separation_m": 1.905675315504466
+    },
+    {
+      "first_group": "Group 2",
+      "second_group": "Group 3",
+      "sample_count": 110,
+      "median_separation_m": 0.03029156777566909,
+      "p95_separation_m": 0.14687832134673087,
+      "maximum_separation_m": 0.17739663899086383
+    }
+  ],
+  "group3_yaw_update_diagnostic": {
+    "scope": "Displayed 10 s yaw panel",
+    "interpretation": "A large residual close to a COG timestamp indicates a discrete EKF correction of gyro-propagated yaw; it is not an independent yaw error.",
+    "course_proximity_threshold_ms": 60.0,
+    "negative_yaw_step_threshold_deg": 1.0,
+    "group3_output_step_count": 199,
+    "group3_negative_yaw_step_count": 11,
+    "negative_steps_near_course_count": 11,
+    "negative_steps_near_course_fraction": 1.0,
+    "group3_observed_yaw_step_deg": {
+      "count": 199,
+      "median": 0.48136955176836554,
+      "p95": 1.4984505411853595,
+      "max": 2.4938741320198865
+    },
+    "gyro_propagation_residual_abs_deg_all": {
+      "count": 199,
+      "median": 0.05801705273898122,
+      "p95": 1.6052790547667604,
+      "max": 4.057907915965309
+    },
+    "gyro_propagation_residual_abs_deg_near_course": {
+      "count": 105,
+      "median": 0.11187012065415669,
+      "p95": 2.2717671853237453,
+      "max": 4.057907915965309
+    },
+    "gyro_propagation_residual_abs_deg_far_from_course": {
+      "count": 94,
+      "median": 0.03941970416182365,
+      "p95": 0.3075403775212763,
+      "max": 0.5529019927228066
+    },
+    "raw_gyro_z_deg_s": {
+      "count": 200,
+      "median": 9.820493716962751,
+      "p95": 19.786007971691006,
+      "max": 21.218808172754763
+    },
+    "raw_gyro_record_minus_header_ms": {
+      "count": 200,
+      "median": 0.3849385,
+      "p95": 0.6040124499999999,
+      "max": 9.940899
+    },
+    "course_record_minus_header_ms": {
+      "count": 47,
+      "median": -0.186042,
+      "p95": 9.573600499999998,
+      "max": 9.900042
+    }
+  }
+}

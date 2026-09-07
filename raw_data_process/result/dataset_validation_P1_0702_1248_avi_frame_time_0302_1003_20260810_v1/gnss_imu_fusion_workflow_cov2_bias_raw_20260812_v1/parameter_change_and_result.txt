@@ -1,0 +1,24 @@
+Parameter-adjusted fusion result generated directly from the original P1 GNSS
+rosbag and IMU CSV at 1x playback speed.
+
+Changed relative to the baseline:
+- raw-gyro covariance scale: 1 -> 2
+- raw-gyro z variance: 3.052808e-05 -> 6.105616e-05 (rad/s)^2
+- static gyro-bias subtraction: disabled -> enabled
+- estimated raw gyro z bias: -4.163542e-04 rad/s
+
+Kept unchanged:
+- IMU time offset: 0 ms
+- smooth_lagged_data: true
+- history_length: 1.0 s
+- predict_to_current_time: true
+- EKF frequency: 20 Hz
+- EKF process_noise_covariance and initial_estimate_covariance
+- GNSS course speed and course-accuracy gates
+
+Fixed 10 s turn, direct GNSS-derived COG consistency:
+- baseline Group 3 median/P95/RMSE: 1.529/5.250/2.554 deg
+- adjusted Group 3 median/P95/RMSE: 1.506/5.250/2.554 deg
+
+The small median reduction is not a robust accuracy improvement. COG is a
+fusion input rather than independent heading ground truth.

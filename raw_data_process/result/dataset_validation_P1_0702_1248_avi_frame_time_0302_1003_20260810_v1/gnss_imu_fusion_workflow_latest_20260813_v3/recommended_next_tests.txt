@@ -1,0 +1,5 @@
+1. Repeat the baseline and GNSS-velocity variants with deterministic input scheduling, at least three runs, multiple turns, and multiple sessions.
+2. Compare the current body-forward speed constraint with the receiver's ENU east and north velocity components.
+3. Use receiver sAcc, hAcc, and RTK status for dynamic position and velocity covariance rather than hard rejection alone.
+4. Use an independent dual-antenna GNSS or reference INS for heading and position validation before optimizing yaw accuracy.
+5. If algorithm development is required, use a filter with online gyro-bias random-walk states and validate tilt compensation on larger-lean turns.

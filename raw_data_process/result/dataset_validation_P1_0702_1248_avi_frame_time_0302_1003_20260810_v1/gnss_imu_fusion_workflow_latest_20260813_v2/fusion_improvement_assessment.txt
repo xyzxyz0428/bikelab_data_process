@@ -1,0 +1,94 @@
+Fusion parameter-screening assessment
+
+Selected paper workflow
+-----------------------
+{
+  "playback_rate": 1.0,
+  "smooth_lagged_data": true,
+  "history_length_s": 1.0,
+  "predict_to_current_time": true,
+  "minimum_course_speed_mps": 2.0,
+  "maximum_course_accuracy_estimate_deg": 30.0,
+  "imu_time_offset_ms": 0.0,
+  "gyro_covariance_scale": 2.0,
+  "subtract_static_gyro_bias": true,
+  "static_window_start_s_from_first_imu_timestamp": 717.902624256,
+  "static_window_duration_s": 9.9,
+  "estimated_native_gyro_bias_xyz_rad_s": [
+    -0.0014130387,
+    -4.3988745e-05,
+    -0.00015111412
+  ],
+  "used_raw_gyro_covariance_xyz_rad2_s2": [
+    6.5857759e-06,
+    1.647575e-06,
+    2.4464732e-06
+  ],
+  "group3_yaw_rate_source": "raw_gyro_z",
+  "ekf_output_rate_hz": 20.0,
+  "q_yaw": 0.06,
+  "q_yaw_rate": 0.02,
+  "innovation_rejection": "disabled",
+  "gnss_horizontal_speed_in_main_groups": false,
+  "tilt_compensation_in_main_group3": false,
+  "expected_config_path": "scripts/ros2_ws/src/bikelab_process/config/offline_four_way_compare.yaml",
+  "expected_launch_path": "scripts/ros2_ws/src/bikelab_process/launch/offline_four_way_compare.launch.py"
+}
+
+Tested processes
+----------------
+Replay and delayed-measurement handling
+Tested: 1x playback; smooth_lagged_data=true; history_length=1.0 s; predict_to_current_time=true
+Observation: Reduced offline arrival lag and some trajectory-discontinuity indicators in the earlier paired P9 diagnostic, but did not remove all backward steps.
+Decision: Adopted as workflow handling; not claimed as an accuracy improvement.
+Evidence: gps_fusion/LAG_AWARE_FUSION.md
+
+COG quality gate
+Tested: minimum speed 2, 3, and 4 m/s; maximum receiver-reported course-accuracy estimate 5, 10, 20, and 30 deg
+Observation: The 5--30 deg limits retained the same 47 COG samples in this turn. A 4 m/s speed gate reduced the turn to 35 samples and worsened coverage.
+Decision: Kept 2 m/s and 30 deg.
+Evidence: gps_fusion/results/local_runs/p1_turn90_cog_gate_sweep_evaluation_20260813_v1/turn_parameter_metrics.csv
+
+Static gyro bias, covariance scale, and fixed time offset
+Tested: video-confirmed 9.9 s stationary bias; covariance scales 1 and 2; time offsets -100, -50, 0, 50, and 100 ms
+Observation: Changes in Group 3 yaw--COG statistics were small and were not larger than repeated-playback variation.
+Decision: Kept bias correction, covariance scale 2, and 0 ms offset as reproducible preprocessing; no accuracy claim.
+Evidence: gps_fusion/results/local_runs/p1_turn90_covariance_bias_sweep_20260812_v1/turn_parameter_metrics.csv; gps_fusion/results/local_runs/p1_turn90_time_offset_sweep_20260812_v1/turn_parameter_metrics.csv; gps_fusion/results/local_runs/p1_turn90_repeatability_20260812_v2/repeatability_summary.csv
+
+Yaw and yaw-rate process noise
+Tested: Q_yaw 0.015--0.24; Q_yaw_rate 0.005--0.08
+Observation: A larger Q_yaw reduced yaw--COG difference because the filter followed its COG input more closely. Q_yaw_rate did not make Group 3 consistently better than Group 2.
+Decision: Default values retained; reduced internal difference was not treated as accuracy evidence.
+Evidence: gps_fusion/results/local_runs/p1_turn90_q_sweep_evaluation_20260813_v1/turn_parameter_metrics.csv
+
+Innovation rejection
+Tested: COG and gyro Mahalanobis thresholds 2, 3, and 5 sigma
+Observation: COG rejection removed necessary turn updates. Gyro rejection changes were comparable with replay variation.
+Decision: Not enabled.
+Evidence: gps_fusion/results/local_runs/p1_turn90_rejection_sweep_evaluation_20260813_v1/turn_parameter_metrics.csv
+
+AHRS-assisted tilt compensation
+Tested: raw gyro z versus three-axis raw gyro projected using AHRS roll and pitch; three runs each
+Observation: Group 3 median/P95/RMSE changed from 1.510/5.223/2.592 deg to 1.504/5.267/2.583 deg. The changes were mixed and within replay variation.
+Decision: Not used in the main workflow figure.
+Evidence: gps_fusion/results/local_runs/p1_turn90_mounted_imu_tilt_evaluation_20260813_v1/repeatability_summary.csv
+
+GNSS horizontal-speed constraint
+Tested: additional body-forward GNSS speed input
+Observation: For Groups 2/3, turn step-distance P95 changed from 0.553/0.541 m to 0.489/0.491 m, and backward steps changed from 12/11 to 9/9. The two single runs had different input-arrival timing.
+Decision: Promising position-continuity test, but excluded from the main groups until matched-timing repeated validation is available.
+Evidence: gps_fusion/results/local_runs/p1_turn90_gnss_speed_fixed10s_comparison_20260813_v1/trajectory_comparison.csv
+
+Online gyro-bias estimation
+Tested: robot_localization 3.5.4 configuration audit
+Observation: The fixed 15-state model has no gyro-bias state and this cannot be enabled through YAML.
+Decision: Requires a different filter or a custom state model.
+Evidence: gps_fusion/results/local_runs/p1_turn90_priority_sweep_summary_20260813_v2/README.md
+
+Recommended next tests
+----------------------
+1. Repeat the baseline and GNSS-velocity variants with deterministic input scheduling, at least three runs, multiple turns, and multiple sessions.
+2. Compare the current body-forward speed constraint with the receiver's ENU east and north velocity components.
+3. Use receiver sAcc, hAcc, and RTK status for dynamic position and velocity covariance rather than hard rejection alone.
+4. Use an independent dual-antenna GNSS or reference INS for heading and position validation before optimizing yaw accuracy.
+5. If algorithm development is required, use a filter with online gyro-bias random-walk states and validate tilt compensation on larger-lean turns.

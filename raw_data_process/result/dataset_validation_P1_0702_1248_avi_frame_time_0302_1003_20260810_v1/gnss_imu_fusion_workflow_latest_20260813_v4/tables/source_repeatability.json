@@ -1,0 +1,466 @@
+{
+  "schema_version": 1,
+  "start_ns": 1782989881381723924,
+  "end_ns": 1782989891381723924,
+  "definitions": {
+    "yaw_course_difference": "wrapped fused-yaw difference from linearly interpolated GNSS-derived COG; COG is an EKF input, not ground truth",
+    "backward_step": "consecutive displacement with more than 0.05 m projected opposite to the previous fused yaw",
+    "trajectory_order": "bag record order"
+  },
+  "runs": [
+    {
+      "variant": "raw_gyro_z",
+      "repeat": 1,
+      "bag": "/home/bikelab_ws/bikelab_data_process/gps_fusion/results/local_runs/p1_turn90_mounted_imu_tilt_sweep_20260813_v1/raw_r1",
+      "yaw_course": {
+        "group2": {
+          "count": 195,
+          "effective_rate_hz": 20.000290577417577,
+          "median_abs_deg": 1.0356295037992564,
+          "p95_abs_deg": 4.153184945786845,
+          "rmse_deg": 1.825628650118061,
+          "mean_signed_deg": -0.7199572815836064
+        },
+        "group3": {
+          "count": 195,
+          "effective_rate_hz": 20.000275950199125,
+          "median_abs_deg": 1.477846407223034,
+          "p95_abs_deg": 5.19360752979355,
+          "rmse_deg": 2.5670908536747103,
+          "mean_signed_deg": 0.1761125847799737
+        }
+      },
+      "trajectory": {
+        "group2": {
+          "count": 200,
+          "nonpositive_header_step_count": 0,
+          "step_distance_p95_m": 0.6608043562581767,
+          "apparent_speed_p95_mps": 13.22186381108177,
+          "backward_step_count": 12,
+          "backward_step_max_m": 1.36011700826313
+        },
+        "group3": {
+          "count": 200,
+          "nonpositive_header_step_count": 0,
+          "step_distance_p95_m": 0.6494357938995036,
+          "apparent_speed_p95_mps": 12.995948811158716,
+          "backward_step_count": 10,
+          "backward_step_max_m": 1.3601265438302323
+        }
+      },
+      "group2_group3_position": {
+        "count": 200,
+        "median_m": 0.09280201421306103,
+        "p95_m": 0.15443207072712858
+      },
+      "group3_rate": {
+        "count": 200,
+        "effective_rate_hz": 19.999376692793035,
+        "integral_deg": 84.64300393501082,
+        "variance_median_rad2_s2": 2.4464732459199604e-06
+      },
+      "start_ns": 1782989881381723924,
+      "end_ns": 1782989891381723924
+    },
+    {
+      "variant": "raw_gyro_z",
+      "repeat": 2,
+      "bag": "/home/bikelab_ws/bikelab_data_process/gps_fusion/results/local_runs/p1_turn90_mounted_imu_tilt_sweep_20260813_v1/raw_r2",
+      "yaw_course": {
+        "group2": {
+          "count": 195,
+          "effective_rate_hz": 20.0002624591143,
+          "median_abs_deg": 1.04460535568455,
+          "p95_abs_deg": 4.190018574265832,
+          "rmse_deg": 1.8198771311109454,
+          "mean_signed_deg": -0.7166172945248587
+        },
+        "group3": {
+          "count": 195,
+          "effective_rate_hz": 20.000290789794885,
+          "median_abs_deg": 1.5612628817794811,
+          "p95_abs_deg": 5.156621097428115,
+          "rmse_deg": 2.594777186029128,
+          "mean_signed_deg": 0.1763121070819358
+        }
+      },
+      "trajectory": {
+        "group2": {
+          "count": 200,
+          "nonpositive_header_step_count": 0,
+          "step_distance_p95_m": 0.7456588922835997,
+          "apparent_speed_p95_mps": 14.932669272071013,
+          "backward_step_count": 12,
+          "backward_step_max_m": 1.3470071890967716
+        },
+        "group3": {
+          "count": 200,
+          "nonpositive_header_step_count": 0,
+          "step_distance_p95_m": 0.7354474479521919,
+          "apparent_speed_p95_mps": 14.709963297704235,
+          "backward_step_count": 12,
+          "backward_step_max_m": 1.3447379958315302
+        }
+      },
+      "group2_group3_position": {
+        "count": 200,
+        "median_m": 0.09106595181600141,
+        "p95_m": 0.1462973102792177
+      },
+      "group3_rate": {
+        "count": 200,
+        "effective_rate_hz": 19.999376692793035,
+        "integral_deg": 84.64300393501082,
+        "variance_median_rad2_s2": 2.4464732459199604e-06
+      },
+      "start_ns": 1782989881381723924,
+      "end_ns": 1782989891381723924
+    },
+    {
+      "variant": "raw_gyro_z",
+      "repeat": 3,
+      "bag": "/home/bikelab_ws/bikelab_data_process/gps_fusion/results/local_runs/p1_turn90_mounted_imu_tilt_sweep_20260813_v1/raw_r3",
+      "yaw_course": {
+        "group2": {
+          "count": 195,
+          "effective_rate_hz": 20.000348142142517,
+          "median_abs_deg": 1.0216841045732843,
+          "p95_abs_deg": 4.032799534634722,
+          "rmse_deg": 1.7808002512525865,
+          "mean_signed_deg": -0.704736383295051
+        },
+        "group3": {
+          "count": 195,
+          "effective_rate_hz": 20.000348142142517,
+          "median_abs_deg": 1.4908021975885497,
+          "p95_abs_deg": 5.319606100115774,
+          "rmse_deg": 2.6132517910312183,
+          "mean_signed_deg": 0.18526362643812577
+        }
+      },
+      "trajectory": {
+        "group2": {
+          "count": 200,
+          "nonpositive_header_step_count": 0,
+          "step_distance_p95_m": 0.6936863981076513,
+          "apparent_speed_p95_mps": 13.866055126246037,
+          "backward_step_count": 10,
+          "backward_step_max_m": 1.2861796359582414
+        },
+        "group3": {
+          "count": 200,
+          "nonpositive_header_step_count": 0,
+          "step_distance_p95_m": 0.6871752998262363,
+          "apparent_speed_p95_mps": 13.735904765614668,
+          "backward_step_count": 10,
+          "backward_step_max_m": 1.3063590151479092
+        }
+      },
+      "group2_group3_position": {
+        "count": 200,
+        "median_m": 0.032037127880042954,
+        "p95_m": 0.12703228256759164
+      },
+      "group3_rate": {
+        "count": 200,
+        "effective_rate_hz": 19.999376692793035,
+        "integral_deg": 84.64300393501082,
+        "variance_median_rad2_s2": 2.4464732459199604e-06
+      },
+      "start_ns": 1782989881381723924,
+      "end_ns": 1782989891381723924
+    },
+    {
+      "variant": "tilt_compensated_raw_gyro",
+      "repeat": 1,
+      "bag": "/home/bikelab_ws/bikelab_data_process/gps_fusion/results/local_runs/p1_turn90_mounted_imu_tilt_sweep_20260813_v1/tilt_r1",
+      "yaw_course": {
+        "group2": {
+          "count": 196,
+          "effective_rate_hz": 20.000350008176458,
+          "median_abs_deg": 0.9883238475196516,
+          "p95_abs_deg": 4.164553305918836,
+          "rmse_deg": 1.7553987444765784,
+          "mean_signed_deg": -0.6915001249890249
+        },
+        "group3": {
+          "count": 196,
+          "effective_rate_hz": 20.000350008176458,
+          "median_abs_deg": 1.5031349040498987,
+          "p95_abs_deg": 5.111161755550896,
+          "rmse_deg": 2.5450875137847384,
+          "mean_signed_deg": 0.18880404059125383
+        }
+      },
+      "trajectory": {
+        "group2": {
+          "count": 200,
+          "nonpositive_header_step_count": 0,
+          "step_distance_p95_m": 0.6808725460052958,
+          "apparent_speed_p95_mps": 13.614116639377624,
+          "backward_step_count": 11,
+          "backward_step_max_m": 1.3888666685412008
+        },
+        "group3": {
+          "count": 200,
+          "nonpositive_header_step_count": 0,
+          "step_distance_p95_m": 0.6712253101337883,
+          "apparent_speed_p95_mps": 13.421225228742887,
+          "backward_step_count": 11,
+          "backward_step_max_m": 1.4148305464470696
+        }
+      },
+      "group2_group3_position": {
+        "count": 200,
+        "median_m": 0.033741860612407415,
+        "p95_m": 0.1301377509263063
+      },
+      "group3_rate": {
+        "count": 200,
+        "effective_rate_hz": 19.999376692793035,
+        "integral_deg": 85.1431646553586,
+        "variance_median_rad2_s2": 2.3306766949779126e-06
+      },
+      "start_ns": 1782989881381723924,
+      "end_ns": 1782989891381723924
+    },
+    {
+      "variant": "tilt_compensated_raw_gyro",
+      "repeat": 2,
+      "bag": "/home/bikelab_ws/bikelab_data_process/gps_fusion/results/local_runs/p1_turn90_mounted_imu_tilt_sweep_20260813_v1/tilt_r2",
+      "yaw_course": {
+        "group2": {
+          "count": 195,
+          "effective_rate_hz": 20.000276659497075,
+          "median_abs_deg": 1.0022582369542217,
+          "p95_abs_deg": 4.338854692127281,
+          "rmse_deg": 1.8005974454194824,
+          "mean_signed_deg": -0.7136406123263822
+        },
+        "group3": {
+          "count": 195,
+          "effective_rate_hz": 20.0003517938167,
+          "median_abs_deg": 1.510461837229977,
+          "p95_abs_deg": 5.450193707234084,
+          "rmse_deg": 2.620337490320616,
+          "mean_signed_deg": 0.20099438302104725
+        }
+      },
+      "trajectory": {
+        "group2": {
+          "count": 200,
+          "nonpositive_header_step_count": 0,
+          "step_distance_p95_m": 0.6831144181995695,
+          "apparent_speed_p95_mps": 13.658166614127092,
+          "backward_step_count": 12,
+          "backward_step_max_m": 1.39792789451475
+        },
+        "group3": {
+          "count": 200,
+          "nonpositive_header_step_count": 0,
+          "step_distance_p95_m": 0.6816783302792502,
+          "apparent_speed_p95_mps": 13.638940115114167,
+          "backward_step_count": 11,
+          "backward_step_max_m": 1.4513214437184083
+        }
+      },
+      "group2_group3_position": {
+        "count": 200,
+        "median_m": 0.10985908190322621,
+        "p95_m": 0.15992075570263437
+      },
+      "group3_rate": {
+        "count": 200,
+        "effective_rate_hz": 19.999376692793035,
+        "integral_deg": 85.1431646553586,
+        "variance_median_rad2_s2": 2.3306766949779126e-06
+      },
+      "start_ns": 1782989881381723924,
+      "end_ns": 1782989891381723924
+    },
+    {
+      "variant": "tilt_compensated_raw_gyro",
+      "repeat": 3,
+      "bag": "/home/bikelab_ws/bikelab_data_process/gps_fusion/results/local_runs/p1_turn90_mounted_imu_tilt_sweep_20260813_v1/tilt_r3",
+      "yaw_course": {
+        "group2": {
+          "count": 195,
+          "effective_rate_hz": 20.000256922888056,
+          "median_abs_deg": 1.024512539532087,
+          "p95_abs_deg": 4.3352443683305015,
+          "rmse_deg": 1.8171033304513569,
+          "mean_signed_deg": -0.7194796224019371
+        },
+        "group3": {
+          "count": 195,
+          "effective_rate_hz": 20.000256922888056,
+          "median_abs_deg": 1.4980428637129943,
+          "p95_abs_deg": 5.239329965793404,
+          "rmse_deg": 2.5820867020894838,
+          "mean_signed_deg": 0.19757915023555425
+        }
+      },
+      "trajectory": {
+        "group2": {
+          "count": 200,
+          "nonpositive_header_step_count": 0,
+          "step_distance_p95_m": 0.7024315663539253,
+          "apparent_speed_p95_mps": 14.032425108251703,
+          "backward_step_count": 10,
+          "backward_step_max_m": 1.3566316977382566
+        },
+        "group3": {
+          "count": 200,
+          "nonpositive_header_step_count": 0,
+          "step_distance_p95_m": 0.6942286653836264,
+          "apparent_speed_p95_mps": 13.868559122467497,
+          "backward_step_count": 11,
+          "backward_step_max_m": 1.3820310482061817
+        }
+      },
+      "group2_group3_position": {
+        "count": 200,
+        "median_m": 0.031520896726710906,
+        "p95_m": 0.13610678948694738
+      },
+      "group3_rate": {
+        "count": 200,
+        "effective_rate_hz": 19.999376692793035,
+        "integral_deg": 85.1431646553586,
+        "variance_median_rad2_s2": 2.3306766949779126e-06
+      },
+      "start_ns": 1782989881381723924,
+      "end_ns": 1782989891381723924
+    }
+  ],
+  "repeatability": [
+    {
+      "variant": "raw_gyro_z",
+      "repeat_count": 3,
+      "group2_yaw_median_abs_deg_mean": 1.0339729880190303,
+      "group2_yaw_median_abs_deg_std": 0.011550063702163254,
+      "group2_yaw_median_abs_deg_min": 1.0216841045732843,
+      "group2_yaw_median_abs_deg_max": 1.04460535568455,
+      "group2_yaw_p95_abs_deg_mean": 4.125334351562466,
+      "group2_yaw_p95_abs_deg_std": 0.08222650609517798,
+      "group2_yaw_p95_abs_deg_min": 4.032799534634722,
+      "group2_yaw_p95_abs_deg_max": 4.190018574265832,
+      "group2_yaw_rmse_deg_mean": 1.8087686774938643,
+      "group2_yaw_rmse_deg_std": 0.02439148709145573,
+      "group2_yaw_rmse_deg_min": 1.7808002512525865,
+      "group2_yaw_rmse_deg_max": 1.825628650118061,
+      "group3_yaw_median_abs_deg_mean": 1.5099704955303548,
+      "group3_yaw_median_abs_deg_std": 0.04489036412578941,
+      "group3_yaw_median_abs_deg_min": 1.477846407223034,
+      "group3_yaw_median_abs_deg_max": 1.5612628817794811,
+      "group3_yaw_p95_abs_deg_mean": 5.223278242445812,
+      "group3_yaw_p95_abs_deg_std": 0.08544759310386643,
+      "group3_yaw_p95_abs_deg_min": 5.156621097428115,
+      "group3_yaw_p95_abs_deg_max": 5.319606100115774,
+      "group3_yaw_rmse_deg_mean": 2.591706610245019,
+      "group3_yaw_rmse_deg_std": 0.02323315219987015,
+      "group3_yaw_rmse_deg_min": 2.5670908536747103,
+      "group3_yaw_rmse_deg_max": 2.6132517910312183,
+      "group3_minus_group2_median_abs_deg_mean": 0.4759975075113247,
+      "group3_minus_group2_median_abs_deg_std": 0.03769411537327424,
+      "group3_minus_group2_median_abs_deg_min": 0.4422169034237775,
+      "group3_minus_group2_median_abs_deg_max": 0.5166575260949311,
+      "group3_minus_group2_p95_abs_deg_mean": 1.0979438908833465,
+      "group3_minus_group2_p95_abs_deg_std": 0.16767284436639557,
+      "group3_minus_group2_p95_abs_deg_min": 0.9666025231622832,
+      "group3_minus_group2_p95_abs_deg_max": 1.2868065654810517,
+      "group3_minus_group2_rmse_deg_mean": 0.7829379327511546,
+      "group3_minus_group2_rmse_deg_std": 0.04602412885185963,
+      "group3_minus_group2_rmse_deg_min": 0.7414622035566494,
+      "group3_minus_group2_rmse_deg_max": 0.8324515397786318,
+      "group3_trajectory_step_distance_p95_m_mean": 0.6906861805593105,
+      "group3_trajectory_step_distance_p95_m_std": 0.04311317514242296,
+      "group3_trajectory_step_distance_p95_m_min": 0.6494357938995036,
+      "group3_trajectory_step_distance_p95_m_max": 0.7354474479521919,
+      "group3_trajectory_apparent_speed_p95_mps_mean": 13.813938958159206,
+      "group3_trajectory_apparent_speed_p95_mps_std": 0.8596676197383111,
+      "group3_trajectory_apparent_speed_p95_mps_min": 12.995948811158716,
+      "group3_trajectory_apparent_speed_p95_mps_max": 14.709963297704235,
+      "group3_trajectory_backward_step_count_mean": 10.666666666666666,
+      "group3_trajectory_backward_step_count_std": 1.1547005383792517,
+      "group3_trajectory_backward_step_count_min": 10.0,
+      "group3_trajectory_backward_step_count_max": 12.0,
+      "group2_group3_position_p95_m_mean": 0.14258722119131265,
+      "group2_group3_position_p95_m_std": 0.014071626365741075,
+      "group2_group3_position_p95_m_min": 0.12703228256759164,
+      "group2_group3_position_p95_m_max": 0.15443207072712858,
+      "group3_rate_integral_deg_mean": 84.64300393501082,
+      "group3_rate_integral_deg_std": 0.0,
+      "group3_rate_integral_deg_min": 84.64300393501082,
+      "group3_rate_integral_deg_max": 84.64300393501082,
+      "group3_rate_variance_median_rad2_s2_mean": 2.4464732459199604e-06,
+      "group3_rate_variance_median_rad2_s2_std": 0.0,
+      "group3_rate_variance_median_rad2_s2_min": 2.4464732459199604e-06,
+      "group3_rate_variance_median_rad2_s2_max": 2.4464732459199604e-06
+    },
+    {
+      "variant": "tilt_compensated_raw_gyro",
+      "repeat_count": 3,
+      "group2_yaw_median_abs_deg_mean": 1.0050315413353201,
+      "group2_yaw_median_abs_deg_std": 0.018253048246399627,
+      "group2_yaw_median_abs_deg_min": 0.9883238475196516,
+      "group2_yaw_median_abs_deg_max": 1.024512539532087,
+      "group2_yaw_p95_abs_deg_mean": 4.279550788792206,
+      "group2_yaw_p95_abs_deg_std": 0.09960710019816729,
+      "group2_yaw_p95_abs_deg_min": 4.164553305918836,
+      "group2_yaw_p95_abs_deg_max": 4.338854692127281,
+      "group2_yaw_rmse_deg_mean": 1.7910331734491394,
+      "group2_yaw_rmse_deg_std": 0.03194480327567734,
+      "group2_yaw_rmse_deg_min": 1.7553987444765784,
+      "group2_yaw_rmse_deg_max": 1.8171033304513569,
+      "group3_yaw_median_abs_deg_mean": 1.5038798683309567,
+      "group3_yaw_median_abs_deg_std": 0.006242912352333492,
+      "group3_yaw_median_abs_deg_min": 1.4980428637129943,
+      "group3_yaw_median_abs_deg_max": 1.510461837229977,
+      "group3_yaw_p95_abs_deg_mean": 5.266895142859462,
+      "group3_yaw_p95_abs_deg_std": 0.171188624930339,
+      "group3_yaw_p95_abs_deg_min": 5.111161755550896,
+      "group3_yaw_p95_abs_deg_max": 5.450193707234084,
+      "group3_yaw_rmse_deg_mean": 2.582503902064946,
+      "group3_yaw_rmse_deg_std": 0.03762672300409868,
+      "group3_yaw_rmse_deg_min": 2.5450875137847384,
+      "group3_yaw_rmse_deg_max": 2.620337490320616,
+      "group3_minus_group2_median_abs_deg_mean": 0.4988483269956365,
+      "group3_minus_group2_median_abs_deg_std": 0.022173533084146418,
+      "group3_minus_group2_median_abs_deg_min": 0.47353032418090724,
+      "group3_minus_group2_median_abs_deg_max": 0.5148110565302471,
+      "group3_minus_group2_p95_abs_deg_mean": 0.9873443540672552,
+      "group3_minus_group2_p95_abs_deg_std": 0.10946714216551137,
+      "group3_minus_group2_p95_abs_deg_min": 0.9040855974629025,
+      "group3_minus_group2_p95_abs_deg_max": 1.111339015106803,
+      "group3_minus_group2_rmse_deg_mean": 0.7914707286158068,
+      "group3_minus_group2_rmse_deg_std": 0.027421795180813634,
+      "group3_minus_group2_rmse_deg_min": 0.7649833716381269,
+      "group3_minus_group2_rmse_deg_max": 0.8197400449011334,
+      "group3_trajectory_step_distance_p95_m_mean": 0.6823774352655549,
+      "group3_trajectory_step_distance_p95_m_std": 0.011517601704520373,
+      "group3_trajectory_step_distance_p95_m_min": 0.6712253101337883,
+      "group3_trajectory_step_distance_p95_m_max": 0.6942286653836264,
+      "group3_trajectory_apparent_speed_p95_mps_mean": 13.642908155441518,
+      "group3_trajectory_apparent_speed_p95_mps_std": 0.2236933439482155,
+      "group3_trajectory_apparent_speed_p95_mps_min": 13.421225228742887,
+      "group3_trajectory_apparent_speed_p95_mps_max": 13.868559122467497,
+      "group3_trajectory_backward_step_count_mean": 11.0,
+      "group3_trajectory_backward_step_count_std": 0.0,
+      "group3_trajectory_backward_step_count_min": 11.0,
+      "group3_trajectory_backward_step_count_max": 11.0,
+      "group2_group3_position_p95_m_mean": 0.142055098705296,
+      "group2_group3_position_p95_m_std": 0.015757335761305384,
+      "group2_group3_position_p95_m_min": 0.1301377509263063,
+      "group2_group3_position_p95_m_max": 0.15992075570263437,
+      "group3_rate_integral_deg_mean": 85.1431646553586,
+      "group3_rate_integral_deg_std": 0.0,
+      "group3_rate_integral_deg_min": 85.1431646553586,
+      "group3_rate_integral_deg_max": 85.1431646553586,
+      "group3_rate_variance_median_rad2_s2_mean": 2.3306766949779126e-06,
+      "group3_rate_variance_median_rad2_s2_std": 0.0,
+      "group3_rate_variance_median_rad2_s2_min": 2.3306766949779126e-06,
+      "group3_rate_variance_median_rad2_s2_max": 2.3306766949779126e-06
+    }
+  ]
+}

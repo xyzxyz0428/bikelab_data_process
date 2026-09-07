@@ -1,0 +1,9 @@
+Figure X shows the GNSS-IMU fusion workflow during a representative turn in the 0702_1248_P1 recording, video 03:02--10:03. GNSS position was obtained from /fix and transformed to a common local map frame. Course over ground (COG) was derived from UBXNavVelNED.heading and converted to the ENU yaw convention. COG samples were accepted when speed was at least 2 m/s and the receiver-reported course accuracy was within 30 degrees.
+
+Panel (a) contains only the fusion outputs; no independent PVT context route is overlaid. The fusion outputs begin 12.787 s after the selected interval because the moving-course gate must open first. Group 1 is the position-only baseline and does not estimate yaw. Group 2 uses GNSS position and GNSS-derived COG. Group 3 adds the raw gyroscope z-axis angular velocity.
+
+Panel (b) enlarges a 9.19 s segment in the central part of the turn, where GNSS-derived COG changes by approximately 85.0 degrees. The three trajectories remain close because all groups use the same GNSS position observations. The small local separation reflects differences in filter update timing and state propagation; it is not an independent position error.
+
+The effective output rates were 4.95 Hz for Group 1, 20.00 Hz for Group 2, 20.00 Hz for Group 3. The median absolute differences between the estimated yaw and the course derived from the GNSS position trajectory were 0.78 degrees for Group 2, 0.90 degrees for Group 3. Adding the raw gyroscope rate provides high-rate state propagation between GNSS updates.
+
+These values describe internal consistency, not absolute position or orientation accuracy. The GNSS position and GNSS-derived COG are also fusion inputs and therefore cannot serve as independent ground truth. This example is included to show synchronization and the operation of the processing workflow.

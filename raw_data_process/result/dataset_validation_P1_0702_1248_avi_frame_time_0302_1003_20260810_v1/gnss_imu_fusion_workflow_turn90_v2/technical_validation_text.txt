@@ -1,0 +1,33 @@
+GNSS--IMU fusion workflow
+
+As an exploratory application of the recorded ego-motion data, an Extended Kalman Filter (EKF) was implemented with the open-source ROS 2 robot_localization package (version 3.5.4). This example examines whether the recorded GNSS and IMU streams can be used together in a standard localisation workflow. It is not treated as an independent positioning benchmark.
+
+The GNSS position from /fix was transformed into a common local map frame. Course over ground (COG) was obtained from UBX-NAV-VELNED.heading and converted from the receiver heading convention into yaw in the local east-north-up frame. The receiver derives COG from its horizontal GNSS velocity solution; it is not calculated by differentiating the plotted positions. COG was used only when ground speed was at least 2 m s^-1 and the receiver-reported course uncertainty was no greater than 30 degrees.
+
+Three input groups are retained in Fig. X. Group 1 uses GNSS position only and therefore does not provide an observable yaw estimate. Group 2 combines GNSS position with the absolute yaw constraint supplied by GNSS-derived COG. Group 3 adds the raw IMU gyroscope z-axis angular velocity to Group 2. The groups use the same GNSS position measurements, process-noise covariance, initial covariance and output settings. The configuration and launch files are available in the GitHub repository at gps_fusion/scripts/ros2_ws/src/bikelab_process/config/offline_four_way_compare.yaml and gps_fusion/scripts/ros2_ws/src/bikelab_process/launch/offline_four_way_compare.launch.py.
+
+In two-dimensional mode, the relevant state variables can be written as x_k = [p_x, p_y, psi, v_x, v_y, omega_z]^T. The EKF prediction is
+
+x_k^- = f(x_(k-1)^+, Delta t),
+
+P_k^- = F_k P_(k-1)^+ F_k^T + Q_k.
+
+For Group 3, yaw propagation includes the measured gyroscope rate:
+
+psi_k^- = wrap(psi_(k-1)^+ + omega_(z,k) Delta t).
+
+For a measurement z_k, the update is
+
+K_k = P_k^- H_k^T (H_k P_k^- H_k^T + R_k)^-1,
+
+x_k^+ = x_k^- + K_k[z_k - h(x_k^-)],
+
+P_k^+ = (I - K_k H_k)P_k^-.
+
+GNSS position updates p_x and p_y, COG updates psi, and raw gyroscope z updates omega_z. Q_k represents process uncertainty and R_k represents measurement uncertainty. The EKF was operated at 20 Hz in two-dimensional mode, with a 1 s state history for processing delayed measurements.
+
+Panel (a) presents the Group 1--3 outputs over the complete analysed interval. Panel (b) shows a 12.18 s near-right-angle turn selected from the same recording. The gated source COG changes by 89.71 degrees across the selected interval. The COG samples available in the fusion-result bag cover 11.81 s and show a net change of 86.88 degrees. The difference is caused by the availability and timing of COG messages at the interval boundaries. The three position estimates are almost coincident because all groups share the same GNSS position input. Their overlap indicates consistent processing of the common position measurements, but it does not establish position accuracy.
+
+Panel (c) compares fused yaw with GNSS-derived COG. The circular difference was calculated as e_psi = |wrap(psi_EKF - psi_COG)|. During this turn, Group 2 had a median absolute difference of 1.04 degrees and a 95th-percentile difference of 4.01 degrees. Group 3 had a median absolute difference of 0.77 degrees and a 95th-percentile difference of 4.74 degrees. The raw gyroscope reduced the typical yaw--COG difference, while the upper-tail difference was slightly larger. It therefore provides useful high-rate rotational propagation, but the present turn does not demonstrate a uniform accuracy improvement.
+
+This yaw comparison is an internal consistency assessment. GNSS-derived COG is already used as an EKF input and represents direction of travel rather than directly measuring bicycle orientation. Independent heading ground truth, such as dual-antenna GNSS heading, would be required to report absolute yaw error.

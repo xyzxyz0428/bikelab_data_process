@@ -1,0 +1,32 @@
+{
+  "playback_rate": 1.0,
+  "smooth_lagged_data": true,
+  "history_length_s": 1.0,
+  "predict_to_current_time": true,
+  "minimum_course_speed_mps": 2.0,
+  "maximum_course_accuracy_estimate_deg": 30.0,
+  "imu_time_offset_ms": 0.0,
+  "gyro_covariance_scale": 2.0,
+  "subtract_static_gyro_bias": true,
+  "static_window_start_s_from_first_imu_timestamp": 717.902624256,
+  "static_window_duration_s": 9.9,
+  "estimated_native_gyro_bias_xyz_rad_s": [
+    -0.0014130387,
+    -4.3988745e-05,
+    -0.00015111412
+  ],
+  "used_raw_gyro_covariance_xyz_rad2_s2": [
+    6.5857759e-06,
+    1.647575e-06,
+    2.4464732e-06
+  ],
+  "group3_yaw_rate_source": "raw_gyro_z",
+  "ekf_output_rate_hz": 20.0,
+  "q_yaw": 0.06,
+  "q_yaw_rate": 0.02,
+  "innovation_rejection": "disabled",
+  "gnss_body_forward_speed_in_main_groups": false,
+  "tilt_compensation_in_main_group3": false,
+  "expected_config_path": "scripts/ros2_ws/src/bikelab_process/config/offline_four_way_compare.yaml",
+  "expected_launch_path": "scripts/ros2_ws/src/bikelab_process/launch/offline_four_way_compare.launch.py"
+}

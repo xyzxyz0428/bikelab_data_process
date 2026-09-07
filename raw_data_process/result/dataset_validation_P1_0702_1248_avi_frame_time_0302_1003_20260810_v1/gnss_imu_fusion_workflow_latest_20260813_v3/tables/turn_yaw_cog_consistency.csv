@@ -1,0 +1,3 @@
+group,reference,sample_count,median_abs_yaw_cog_difference_deg,p95_abs_yaw_cog_difference_deg,rmse_yaw_cog_difference_deg,metric_scope
+Group 2,GNSS-derived COG from UBX-NAV-VELNED,195,0.9795338847955816,4.108714386005862,1.7830517260735634,Displayed turn interval
+Group 3,GNSS-derived COG from UBX-NAV-VELNED,195,1.5579752473381123,5.167206498395735,2.5365567073353223,Displayed turn interval

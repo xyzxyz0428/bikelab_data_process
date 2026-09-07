@@ -1,0 +1,23 @@
+{
+  "bag": "/mnt/bikelab_data/IB_Lab/bike_interface_data/fullset/30zone/0702_1248_P1/rosbag2_2026_07_02-12_48_47",
+  "imu_file": "/mnt/bikelab_data/IB_Lab/bike_interface_data/fullset/30zone/0702_1248_P1/imu_20260702_123130.csv",
+  "output_bag": "/home/bikelab_ws/bikelab_data_process/gps_fusion/results/local_runs/p1_full_latest_mounted_bias_raw_1x_20260813_v1",
+  "config_file": "/home/bikelab_ws/bikelab_data_process/gps_fusion/scripts/ros2_ws/src/bikelab_process/config/offline_four_way_compare.yaml",
+  "start_offset": "90.0",
+  "playback_rate": "1.0",
+  "ros_domain_id": "191",
+  "smooth_lagged_data": "true",
+  "history_length": "1.0",
+  "predict_to_current_time": "true",
+  "navsat_frequency": "10.0",
+  "navsat_transform_timeout": "0.2",
+  "imu_time_offset_ns": "0",
+  "gyro_covariance_scale": "2.0",
+  "subtract_static_gyro_bias": "true",
+  "minimum_course_speed_mps": "2.0",
+  "maximum_course_accuracy_deg": "30.0",
+  "group3_yaw_rate_source": "raw_gyro_z",
+  "static_start_s": "717.902624256",
+  "static_duration_s": "9.9",
+  "max_merge_dt_ms": "10.0"
+}

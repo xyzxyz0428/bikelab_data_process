@@ -1,0 +1,93 @@
+{
+  "schema_version": 1,
+  "generated_utc": "2026-08-12T13:20:20.897861+00:00",
+  "scope": "Workflow/application example; not independent accuracy validation",
+  "included_groups": [
+    "Group 1",
+    "Group 2",
+    "Group 3"
+  ],
+  "group_4_excluded": true,
+  "common_interval_start_ns": 1782989434048002812,
+  "common_interval_end_ns": 1782990420820983113,
+  "session_label": "0702_1248_P1 recording, video 03:02--10:03",
+  "result_bag": "/home/bikelab_ws/bikelab_data_process/gps_fusion/results/local_runs/0702_1248_P1_lag_aware_workflow_20260806_v1",
+  "result_bag_sha256": "1a40e07f76f10fc049ee69295ce4ad39304c1cc437632d38689677f9d9982152",
+  "evaluation_json": "/home/bikelab_ws/bikelab_data_process/gps_fusion/results/local_runs/0702_1248_P1_lag_aware_postprocess_20260806_v1/four_way_evaluation.json",
+  "evaluation_json_sha256": "70ad17cb09f332b69b82a725e40abd07f208a6ef2ccbaf55fdac74a854715a1d",
+  "turn_json": "/home/bikelab_ws/bikelab_data_process/raw_data_process/result/dataset_validation_P1_0702_1248_avi_frame_time_0302_1003_20260810_v1/ego_motion/tables/representative_turn.json",
+  "turn_json_sha256": "fde41f9ae030185adbfa0cd99f9ba3037ded112a491720e4fa2c4f6e446640b4",
+  "turn_selection_label": null,
+  "turn_selection_label_displayed": false,
+  "turn_start_ns": 1782990395230367555,
+  "turn_end_ns": 1782990405200599524,
+  "turn_duration_s": 9.970231969,
+  "turn_detail_start_ns": 1782990395230367555,
+  "turn_detail_end_ns": 1782990405200599524,
+  "turn_detail_duration_s": 9.970231969,
+  "turn_detail_selection": "Automatic course-rate threshold with 0.5 s padding",
+  "turn_detail_start_offset_s": null,
+  "turn_detail_end_offset_s": null,
+  "turn_rate_threshold_rad_s": 0.08,
+  "position_zoom_start_ns": 1782990395230367555,
+  "position_zoom_end_ns": 1782990405200599524,
+  "position_zoom_duration_s": 9.970231969,
+  "position_zoom_selection": "Full turn-detail window",
+  "position_zoom_start_offset_s": null,
+  "position_zoom_end_offset_s": null,
+  "position_zoom_margin_m": 0.5,
+  "position_zoom_course_change_deg": 65.34846,
+  "full_trajectory_samples": {
+    "Group 1": 4662,
+    "Group 2": 19478,
+    "Group 3": 19478,
+    "GNSS-derived course over ground": 4493
+  },
+  "gnss_route_context": {
+    "path": null,
+    "sample_count": 0,
+    "source": "/ubx_nav_pvt valid positions"
+  },
+  "output_coverage": {
+    "Group 1": {
+      "sample_count": 4662,
+      "first_ns": 1782989446835072276,
+      "last_ns": 1782990420751680201,
+      "first_offset_from_common_start_s": 12.787069464,
+      "last_offset_from_common_start_s": 986.703677389
+    },
+    "Group 2": {
+      "sample_count": 19478,
+      "first_ns": 1782989446944676471,
+      "last_ns": 1782990420789235176,
+      "first_offset_from_common_start_s": 12.896673659,
+      "last_offset_from_common_start_s": 986.741232364
+    },
+    "Group 3": {
+      "sample_count": 19478,
+      "first_ns": 1782989446954704128,
+      "last_ns": 1782990420809226168,
+      "first_offset_from_common_start_s": 12.906701316,
+      "last_offset_from_common_start_s": 986.761223356
+    }
+  },
+  "route_coverage": {
+    "sample_count": 0,
+    "first_ns": null,
+    "last_ns": null,
+    "first_offset_from_common_start_s": null,
+    "last_offset_from_common_start_s": null
+  },
+  "turn_detail_samples": {
+    "Group 1": 44,
+    "Group 2": 200,
+    "Group 3": 199,
+    "GNSS-derived course over ground": 43
+  },
+  "position_zoom_samples": {
+    "Group 1": 44,
+    "Group 2": 200,
+    "Group 3": 199,
+    "GNSS-derived course over ground": 43
+  }
+}
