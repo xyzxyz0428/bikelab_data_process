@@ -1,55 +1,41 @@
-# Video de-identification
-
-## Suggested manuscript wording
+# Video blurring method
 
 All available Tobii scene-video segments within the publication-selected
-recordings were processed for face and licence-plate blurring. We used
-pretrained YuNet (2023mar) for face detection and YOLOv9-t licence-plate
-models from Open Image Models. YuNet was evaluated on every retained frame
-using a full-frame view and two overlapping lateral views. Periodic NanoDet
-person/vehicle detections guided additional region checks; approximate
-head-region masks were recorded separately from face detections. Baseline
-masks were propagated within bounded temporal blocks and retained together
-with the direct per-frame face detections. Expanded face and plate regions
-were pixelated and Gaussian-blurred at native video resolution. Original
-inter-frame presentation times were retained, with the first retained frame
-as the output time origin. Outputs were fully decoded to verify frame count,
-dimensions and frame-by-frame timing, and source/output checksums were
-recorded. The processing code, parameters and model checksums are provided
-in the `tobii_video_blur` folder of this repository.
+recordings were processed for face and license plate blurring.
 
-**Current review status:** complete human review is pending. Do not describe
-the outputs as fully reviewed or claim a measured privacy recall until that
-work has been completed.
+Pretrained YuNet detects faces in every frame using the full image and two
+overlapping side views. YOLOv9-t detects license plates. NanoDet person and
+vehicle detections guide additional region checks. Person geometry also
+provides approximate head masks, recorded separately from face detections.
+Baseline masks are propagated forward and backward within short temporal
+blocks. These masks are combined with direct per-frame face detections and
+any manual masks. Expanded target regions are pixelated and Gaussian-blurred.
+No models are trained or fine-tuned.
 
-## Fixed processing details
-
-| Step | Setting |
+| Step | Fixed setting |
 |---|---|
-| Dense face detection | FP32 YuNet, confidence 0.6, each source frame; whole image and left/right views spanning 60% of the width with 20% full-width overlap; each view capped at 1280 px on its longest edge |
-| Baseline detection | Face anchors every 0.2 s, plates every 0.4 s, NanoDet helpers every 0.8 s, lower plate tiles every 1.6 s |
-| Guided detections | YuNet person-region recheck at 0.55; geometric head fallback at person confidence 0.5; up to four vehicle plate ROIs |
-| Bounded mask propagation | Bidirectional pyramidal Lucas–Kanade flow inside 0.4 s blocks; forward/backward error below 1.8 px on the 640×360 flow image; at most two failed-frame holds; size limited to 0.75–1.25× the anchor |
-| Region padding | Face: 1.18× dimensions plus 3 px each side; plate: 1.12× plus 2 px each side |
-| Masking | Face pixelation grid 6×6; plate grid 3×2; resize back, then Gaussian kernel 15×15, sigma 4 |
-| Video | Native dimensions, no audio, source-frame PTS differences preserved |
-| Encoding | FFmpeg H.264 NVENC, preset p4, CQ 23, no B frames; the portable CPU command uses H.264 software encoding |
-| Validation | Complete output decode and exact rational frame-PTS comparison; source, model and output SHA256 checks |
+| Face model | YuNet 2023mar, FP32, confidence threshold 0.6 |
+| Face views | Full image; left 60% and right 60% of image width; longest edge at most 1280 pixels per view |
+| Baseline intervals | Faces 0.2 s; plates 0.4 s; helpers 0.8 s; lower plate tiles 1.6 s |
+| Plate models | YOLOv9-t 640 and 384-pixel region model, confidence threshold 0.2 |
+| Guided regions | Person-region face threshold 0.55; person head-mask threshold 0.5; at most four vehicle regions per helper frame |
+| Tracking | Bidirectional pyramidal Lucas–Kanade flow; nominal 0.4 s blocks; 640×360 flow images; forward/backward error below 1.8 pixels |
+| Track bounds | At most two failed-frame holds; width and height limited to 0.75–1.25 times the detection box |
+| Automatic mask padding | Face dimensions multiplied by 1.18, then 3 pixels added on each side; plates multiplied by 1.12, then 2 pixels added on each side |
+| Pixelation | Face grid 6×6; plate grid 3×2; resized back to the mask dimensions |
+| Gaussian blur | 15×15 kernel, sigma 4 |
+| Encoding | Software H.264, CRF 23, preset `fast`; or H.264 NVENC, CQ 23, preset `p4`; no B frames |
 
-Final mask files include any additional masks and manual annotations used
-for the delivered video. Replaying these source-bound masks reproduces the
-masking decisions. No model was trained or fine-tuned for this processing.
+Source dimensions and frame-to-frame presentation times are preserved.
+The first retained frame defines output time zero. Audio is omitted.
+Complete output decoding checks frame count, dimensions and exact rational PTS.
+Input, model, code and output SHA256 values are recorded in `run.json`.
+Final masks are saved for replay, including any manual corrections.
 
-## 中文方法简述
+Dataset video availability is recorded in the index sheet `Tobii_video_status`.
+Complete human review is pending. Privacy recall has not been measured.
 
-对所选发布范围内全部现有 Tobii 场景视频进行了人脸和车牌模糊处理。
-流程采用预训练 YuNet 人脸模型、YOLOv9-t 车牌模型和 NanoDet 辅助候选区域检测，
-结合逐帧多视图检测、有界跨帧遮挡框传播及必要的人工修正。对扩展后的目标区域
-进行像素化和高斯模糊，保留视频原生分辨率与帧间时间关系。完整解码输出视频，
-逐帧核对帧数和时间戳，并记录源文件、模型及输出文件校验值。完整人工复核尚待完成。
-
-## Code availability
-
-The custom video-processing code and fixed parameters are available at
-https://github.com/xyzxyz0428/bikelab_data_process/tree/main/tobii_video_blur.
-For a submitted manuscript, cite the immutable release commit.
+The code is available in
+[tobii_video_blur](https://github.com/xyzxyz0428/bikelab_data_process/tree/main/tobii_video_blur).
+Model files and checksums are listed in [models.json](models.json).
+References and licenses are listed in [THIRD_PARTY.md](THIRD_PARTY.md).

@@ -1,18 +1,11 @@
-# Tobii scene-video blurring
+# Tobii video blurring
 
-**All available Tobii scene-video segments within the publication-selected
-recordings were processed for face and license-plate blurring.**
+This module detects and blurs faces and license plates in Tobii scene videos.
+Processing runs locally. The source video is read without modification.
 
-This folder contains the final SOP code, fixed parameters and model checksums.
-Source-video availability is recorded in
-the dataset index, sheet `Tobii_video_status`. Automatic processing is complete;
-complete human review remains pending. Processing every available frame does
-not establish that every identifying object was detected.
+## Install and test
 
-## Run
-
-Python 3.10 on Ubuntu 22.04 is the reference environment. After downloading
-the models, inference and video processing run locally.
+Tested with Python 3.10 on Ubuntu 22.04. Run these commands from the repository root:
 
 ```bash
 cd tobii_video_blur
@@ -20,53 +13,61 @@ python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements.txt
 python download_models.py
+python smoke_test.py
+```
+
+The test creates a short synthetic video with variable frame intervals.
+It checks model inference, masking, replay, interval selection and source integrity.
+Model files are downloaded from the URLs in [models.json](models.json).
+Each file is checked by size and SHA256. Model download requires network access.
+
+## Process a video
+
+```bash
 python run.py --input /path/to/scenevideo.mp4 --output-dir runs/example
 ```
 
-The default processes all available source frames. To select a half-open
-interval, supply integer nanoseconds relative to the source video's PTS:
+The output directory must be new. The default processes every source frame.
+To process 60–180 seconds, use an inclusive start and an exclusive end:
 
 ```bash
 python run.py --input /path/to/scenevideo.mp4 --output-dir runs/selected \
   --start-ns 60000000000 --end-ns 180000000000
 ```
 
-For BikeLab publication bounds, calculate these offsets by subtracting the
-`recording.g3.created` epoch from the selected start/end Unix nanoseconds.
-Keep nanoseconds as integers; do not convert the absolute epoch through a
-floating-point timestamp. The output starts at the first retained frame and
-keeps every subsequent source-frame time difference. Other modalities are
-not shifted or rewritten.
+Bounds are integer nanoseconds on the source video's presentation timestamp
+(PTS) timeline. For BikeLab recordings, subtract `recording.g3.created` from
+the selected UTC bounds using integer nanoseconds. Output time zero is the
+first retained frame. All source-frame time differences are preserved.
+Output dimensions match the source. Audio is omitted.
 
-For CUDA/NVENC execution, use a separate environment with
-`requirements-gpu.txt`, a working CUDA 12.8-compatible NVIDIA driver and
-system FFmpeg with `h264_nvenc`, then add `--device cuda --encoder nvenc`.
-Install either the CPU or GPU requirements in an environment, not both.
+| Output | Content |
+|---|---|
+| `scenevideo_blurred.mp4` | Processed video |
+| `frame_timestamps.csv` | Source and output frame timestamps |
+| `masks.csv.gz` | Final mask coordinates for each frame |
+| `detections.jsonl` | Baseline detections |
+| `dense_detections.jsonl.gz` | Per-frame face detections |
+| `run.json` | Input, model, code, mask and timestamp-file hashes, settings, versions and verification results |
 
-## Outputs and reproduction
+Every output video is fully decoded to check frame count, dimensions and PTS.
+An interrupted run requires a new output directory.
 
-Each new output directory contains `scenevideo_blurred.mp4`,
-`frame_timestamps.csv`, `masks.csv.gz`, detection logs and `run.json`.
-The run record contains source/model/code hashes, settings, versions and
-complete frame/PTS verification. Existing output directories are refused;
-interrupted runs use a new directory.
-
-To reproduce the masking decisions exactly, use a saved, source-bound mask
-log rather than rerunning detection:
+## Replay final masks
 
 ```bash
-python run.py --input /path/to/the_same_source.mp4 \
+python run.py --input /path/to/scenevideo.mp4 \
   --replay-from runs/selected --output-dir runs/replayed
 ```
 
-The input SHA256, selected frame sequence and mask PTS must match. Outputs
-with manual corrections require the corresponding final mask files as well
-as the source video. Dataset files are supplied separately from this code.
-CPU/GPU numerical differences and software/NVENC encoding can change pixels
-or threshold-borderline detections; byte-identical MP4 reproduction is not
-claimed.
+Replay uses saved masks without model inference. File checksums, the frame
+sequence and mask timestamps must match. Runs with manual corrections require
+their final mask files. Videos and dataset annotations are not included here.
+Encoded pixels and file hashes can differ between encoders and CPU/GPU providers.
 
-Optional manual repairs use `--manual-json repairs.json` with this structure:
+## Add manual masks
+
+Pass `--manual-json repairs.json` during processing. The JSON file contains:
 
 ```json
 {"source_sha256":"SHA256_OF_THE_INPUT_VIDEO","masks":[
@@ -76,21 +77,22 @@ Optional manual repairs use `--manual-json repairs.json` with this structure:
 ]}
 ```
 
-Times are relative to the first retained frame; boxes are native-pixel
-`[x1,y1,x2,y2]` coordinates. Use checked short intervals for the same object.
-Review repaired intervals and boundaries at native resolution.
+Times are seconds from the first retained frame. Boxes use source-image pixels
+in `[x1,y1,x2,y2]` order. Valid kinds are `face` and `plate`. Coordinates are
+linearly interpolated within each interval. Manual boxes are applied as supplied,
+without automatic padding. Each interval refers to one object.
 
-## Method and references
+## GPU execution
 
-- [METHODS.md](METHODS.md): manuscript wording and processing details.
-- [parameters.json](parameters.json): fixed settings documented by this code
-  version, not an editable runtime configuration.
-- [models.json](models.json): original weight URLs, sizes and SHA256.
-- [THIRD_PARTY.md](THIRD_PARTY.md) and [references.bib](references.bib):
-  component attribution, licence scope and citations.
+Use a separate environment with `requirements-gpu.txt`, a CUDA 12.8-compatible
+NVIDIA driver and system FFmpeg with `h264_nvenc`. Add `--device cuda --encoder nvenc`
+to the processing command. CPU and GPU requirement files are alternatives.
 
-After installing dependencies, run `python smoke_test.py`. It generates a
-synthetic variable-frame-rate video, runs real model inference, replays saved
-masks and checks frame/PTS preservation and input integrity. It uses no
-identifiable dataset images. This is a reproducibility check, not a privacy
-recall evaluation.
+## Method and sources
+
+- [METHODS.md](METHODS.md): detection, tracking and masking method.
+- [parameters.json](parameters.json): fixed settings used by the code.
+- [THIRD_PARTY.md](THIRD_PARTY.md): component licenses and sources.
+- [references.bib](references.bib): research and software references.
+
+`parameters.json` records the fixed settings; it is not a runtime configuration file.
