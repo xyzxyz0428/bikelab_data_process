@@ -1,0 +1,9 @@
+{
+  "face": {"model": "YuNet 2023mar FP32", "threshold": 0.6, "dense_every_frame": true, "views": ["full", "left_0_to_0.6_width", "right_0.4_to_1_width"], "view_max_long_edge_px": 1280, "baseline_interval_s": 0.2, "cross_view_nms_iou": 0.35, "expansion": 1.18, "margin_px": 3},
+  "plate": {"models": ["YOLOv9-t-640", "YOLOv9-t-384 ROI"], "threshold": 0.2, "interval_s": 0.4, "lower_tiles_interval_s": 1.6, "expansion": 1.12, "margin_px": 2},
+  "helper": {"model": "NanoDet 2022nov", "interval_s": 0.8, "person_head_geometry_threshold": 0.5, "guided_face_threshold": 0.55, "max_vehicle_rois": 4, "head_geometry_is_not_face_detection": true},
+  "tracking": {"block_s": 0.4, "gray_size_px": [640, 360], "forward_backward_error_px": 1.8, "maximum_failed_hold_frames": 2, "anchor_relative_scale_range": [0.75, 1.25]},
+  "mask": {"face_pixelation_grid": [6, 6], "plate_pixelation_grid": [3, 2], "gaussian_kernel_px": [15, 15], "gaussian_sigma": 4},
+  "video": {"preserve_native_dimensions": true, "preserve_inter_frame_pts": true, "output_origin": "first retained source frame", "audio": false},
+  "review": {"privacy_recall_measured": false, "automatic_processing_is_not_human_approval": true}
+}

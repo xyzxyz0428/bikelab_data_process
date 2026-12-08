@@ -2,12 +2,13 @@
 
 **bike_lab_data_process** is an open-source processing toolkit for the **Bike Lab** dataset. It is developed to support reproducible multimodal cycling research and the publication of an open-source dataset paper.
 
-The repository currently includes two released code modules and one additional documented processing component:
+The repository includes the following processing components:
 
 1. **raw_data_process** – preprocessing of raw multimodal recordings  
 2. **gaze representation pipline with headpose_estimation** – camera calibration, helmet rig calibration, head pose estimation, and result analysis  
 3. **lidar_data_process** – LiDAR processing workflow documentation, LiDAR-to-LiDAR calibration preparation, and configuration support for a vendor SDK pipeline  
 4. **GPS fusion** – configuration and dataprocessing to support for a open source GPS& fusion package
+5. **[Tobii video blurring](tobii_video_blur/README.md)** – face and licence-plate blurring, a concise Methods description, reproducible commands, fixed model hashes, and third-party citations/licences.
 The goal of this project is to convert raw experimental recordings into structured, analysis-ready outputs while keeping the processing workflow as transparent and reproducible as possible.
 
 ---
@@ -40,10 +41,18 @@ bikelab_data_process/
 ├── headpose_estimation/
 ├── lidar2lidar_calibration/
 ├── raw_data_process/
+├── tobii_video_blur/
 └── README.md
 ```
 
 ### Module overview
+
+- [`tobii_video_blur/`](tobii_video_blur/README.md)  
+  All available Tobii scene-video segments within the publication-selected
+  recordings were processed for face and licence-plate blurring. The module
+  provides portable processing and source-bound mask replay, with complete
+  frame/PTS checks. Source-video availability is documented in the dataset
+  index (`Tobii_video_status`). Complete human review remains pending.
 
 - `raw_data_process/`  
   Scripts for exporting, trimming, merging, and organizing raw multimodal data.
@@ -249,6 +258,26 @@ python raw_data_process/script/dataset_paper_validation_suite_v3.py \
 Here’s the updated pipeline based on the current workflow, focusing on incorporating all the improvements and adjustments from recent steps, such as manual 2s windows, head pose quality filtering, and better tag management.
 
 ---
+
+## 1.8 Tobii scene-video blurring
+
+See [tobii_video_blur/README.md](tobii_video_blur/README.md) for installation
+and commands, [METHODS.md](tobii_video_blur/METHODS.md) for manuscript wording,
+and [THIRD_PARTY.md](tobii_video_blur/THIRD_PARTY.md) for citations and licences.
+
+```bash
+cd tobii_video_blur
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+python download_models.py
+python run.py --input /path/to/scenevideo.mp4 --output-dir runs/example
+```
+
+The default processes all available source frames. Exact integer-nanosecond
+interval selection, optional GPU execution and saved-mask replay are described
+in the module README. Raw videos, model weights and generated outputs are not
+included in this code module.
 
 # 2. Head Pose Estimation (Updated Pipeline with Bootstrap Option)
 
@@ -812,3 +841,4 @@ TDTDTDTDTD Please add your intended open-source license here, for example:
 
 For questions, issues, or collaboration requests, please open an issue in this repository or contact the maintainers. 
 Xinyu Zhang (xinyu.zhang@tu-dresden.de)
+

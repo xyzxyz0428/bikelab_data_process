@@ -1,0 +1,5 @@
+av==13.1.0
+numpy==2.2.6
+opencv-python-headless==4.13.0.92
+onnx==1.19.1
+onnxruntime==1.23.2

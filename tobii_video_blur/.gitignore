@@ -1,0 +1,10 @@
+.venv/
+models/
+__pycache__/
+*.pyc
+runs/
+*.mp4
+*.csv
+*.csv.gz
+*.jsonl
+*.jsonl.gz

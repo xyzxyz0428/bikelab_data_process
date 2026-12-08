@@ -1,0 +1,26 @@
+[
+  {
+    "file": "face_detection_yunet_2023mar.onnx",
+    "source_url": "https://huggingface.co/opencv/face_detection_yunet/resolve/main/face_detection_yunet_2023mar.onnx",
+    "bytes": 232589,
+    "sha256": "8f2383e4dd3cfbb4553ea8718107fc0423210dc964f9f4280604804ed2552fa4"
+  },
+  {
+    "file": "yolo-v9-t-640-license-plates-end2end.onnx",
+    "source_url": "https://github.com/ankandrew/open-image-models/releases/download/assets/yolo-v9-t-640-license-plates-end2end.onnx",
+    "bytes": 7835770,
+    "sha256": "c3c1026ca7d0585dd88084d68182dd897113712fa734ae1557ca70174440c076"
+  },
+  {
+    "file": "object_detection_nanodet_2022nov.onnx",
+    "source_url": "https://huggingface.co/opencv/object_detection_nanodet/resolve/main/object_detection_nanodet_2022nov.onnx",
+    "bytes": 3800954,
+    "sha256": "4b82da9944b88577175ee23a459dce2e26e6e4be573def65b1055dc2d9720186"
+  },
+  {
+    "file": "yolo-v9-t-384-license-plates-end2end.onnx",
+    "source_url": "https://github.com/ankandrew/open-image-models/releases/download/assets/yolo-v9-t-384-license-plates-end2end.onnx",
+    "bytes": 7771218,
+    "sha256": "888397b96d761c89db40bc9c305838e8652660f5e282c2cadebbe8d2951a77a8"
+  }
+]
