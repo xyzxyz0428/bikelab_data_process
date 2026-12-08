@@ -3,13 +3,21 @@
 All available Tobii scene-video segments within the publication-selected
 recordings were processed for face and license plate blurring.
 
-Pretrained YuNet detects faces in every frame using the full image and two
-overlapping side views. YOLOv9-t detects license plates. NanoDet person and
-vehicle detections guide additional region checks. Person geometry also
+Pretrained YuNet ([Wu et al., 2023](https://doi.org/10.1007/s11633-023-1423-y))
+detects faces in every frame using the full image and two overlapping side views.
+YOLOv9-t ([Wang et al., 2025](https://doi.org/10.1007/978-3-031-72751-1_1))
+detects license plates using weights from
+[Open Image Models](https://github.com/ankandrew/open-image-models).
+[NanoDet](https://github.com/RangiLyu/nanodet) person and vehicle detections
+guide additional region checks. Person geometry also
 provides approximate head masks, recorded separately from face detections.
 Baseline masks are propagated forward and backward within short temporal
-blocks. These masks are combined with direct per-frame face detections and
-any manual masks. Expanded target regions are pixelated and Gaussian-blurred.
+blocks using pyramidal Lucas-Kanade optical flow
+([Lucas and Kanade, 1981](https://ijcai.org/proceedings/1981/0127.pdf);
+[OpenCV implementation](https://docs.opencv.org/4.10.0/dc/d6b/group__video__track.html)).
+These masks are combined with direct per-frame face detections and any manual
+masks. Expanded target regions are pixelated and Gaussian-blurred using
+[OpenCV](https://github.com/opencv/opencv/wiki/CiteOpenCV).
 No models are trained or fine-tuned.
 
 | Step | Fixed setting |
@@ -38,4 +46,5 @@ Complete human review is pending. Privacy recall has not been measured.
 The code is available in
 [tobii_video_blur](https://github.com/xyzxyz0428/bikelab_data_process/tree/main/tobii_video_blur).
 Model files and checksums are listed in [models.json](models.json).
+BibTeX entries are in [references.bib](references.bib).
 References and licenses are listed in [THIRD_PARTY.md](THIRD_PARTY.md).
